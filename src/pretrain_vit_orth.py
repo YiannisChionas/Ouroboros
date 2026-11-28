@@ -54,7 +54,9 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
 sys.path.insert(0, os.path.dirname(__file__))
-from networks.vit_orth import vit_orth_small_patch16_224
+from networks.vit_orth import vit_orth_small_patch16_224, vit_orth_small_convstem_224
+
+ARCHS = {'vit_s': vit_orth_small_patch16_224, 'vit_s_convstem': vit_orth_small_convstem_224}
 from pretrain_vit_hydra_full import RepeatAugSampler
 
 STOP = {'flag': False}
@@ -315,6 +317,7 @@ def main():
     p.add_argument('--simplecil-hi',  type=int,   default=500, help='SimpleCIL on classes [num_classes, hi)')
     p.add_argument('--output-dir',    required=True)
     p.add_argument('--mode',          required=True, choices=['none', 'penalty', 'lagrangian'])
+    p.add_argument('--arch',          default='vit_s', choices=list(ARCHS))
     # constraints
     p.add_argument('--eps-cc',        type=float, default=None, help='default 2 / micro-batch (noise floor x 2)')
     p.add_argument('--var-min',       type=float, default=0.0, help='within-class std floor (0 = no variance constraint)')
@@ -385,7 +388,7 @@ def main():
               f'({args.num_workers} workers)', flush=True)
         del it, loader
 
-    model = vit_orth_small_patch16_224(num_classes=args.num_classes, drop_path_rate=args.drop_path).to(device)
+    model = ARCHS[args.arch](num_classes=args.num_classes, drop_path_rate=args.drop_path).to(device)
     optimizer = create_optimizer_v2(model, 'adamw', lr=lr, weight_decay=args.weight_decay)
     means = ClassMeans(args.num_classes, model.embed_dim, args.ema, device)
 
