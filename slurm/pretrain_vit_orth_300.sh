@@ -16,7 +16,11 @@
 # Env vars (sbatch --export=ALL,...):
 #   TAG     A_vits      ViT-S/16, global batch 1024 (= pilot setup)
 #           A_convstem  ViT-S conv stem, global batch 256
-#   (run A only: --mode none; B / C will be added after these)
+#           B_convstem  conv stem, batch 256, fixed penalty on g_cka and g_var   (needs EPS_CKA)
+#           C_convstem  conv stem, batch 256, augmented Lagrangian                 (needs EPS_CKA)
+#   EPS_CKA   bound on the within-class debiased CKA (from run A's shuffled-pair noise floor)
+#   VAR_MIN   within-class std floor for B / C (default 0.1, below run A's minimum dimension 0.13)
+#   EVAL_ONLY=1  evaluation + SimpleCIL of the last checkpoint, no training
 # Each job resumes from the last checkpoint; SIGUSR1 5 min before the limit -> checkpoint and exit.
 
 set -euo pipefail
@@ -30,6 +34,10 @@ OUT_DIR="${PROJECT_DIR}/results/pretraining/vit_orth_300_${TAG}"
 case "$TAG" in
   A_vits)     RUN_ARGS=(--mode none --arch vit_s          --batch-size 1024) ;;
   A_convstem) RUN_ARGS=(--mode none --arch vit_s_convstem --batch-size 256) ;;
+  B_convstem) RUN_ARGS=(--mode penalty    --arch vit_s_convstem --batch-size 256 --w-cka 1.0 --w-var 1.0
+                        --eps-cka "$EPS_CKA" --var-min "${VAR_MIN:-0.1}") ;;
+  C_convstem) RUN_ARGS=(--mode lagrangian --arch vit_s_convstem --batch-size 256
+                        --eps-cka "$EPS_CKA" --var-min "${VAR_MIN:-0.1}") ;;
   *) echo "unknown TAG=$TAG"; exit 1 ;;
 esac
 
@@ -42,6 +50,9 @@ conda activate "$CONDA_ENV"
 export TMPDIR=/tmp
 echo "Node: $(hostname)  TAG=$TAG"
 
+EXTRA=()
+[ "${EVAL_ONLY:-0}" = "1" ] && EXTRA+=(--eval-only)
+
 # exec: python replaces the batch shell, so it receives SIGUSR1 directly
 exec python -u "${PROJECT_DIR}/src/pretrain_vit_orth.py" \
   --data          "$DATA" \
@@ -53,4 +64,5 @@ exec python -u "${PROJECT_DIR}/src/pretrain_vit_orth.py" \
   --micro-batch   256 \
   --num-workers   3 \
   --eval-every    20 \
-  --resume
+  --resume \
+  ${EXTRA[@]+"${EXTRA[@]}"}

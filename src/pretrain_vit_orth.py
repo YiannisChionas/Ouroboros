@@ -5,21 +5,24 @@ ViT-S/16 from scratch with 1 classification token + 1 distillation token (networ
 DeiT-S recipe, both heads trained on ground truth, no teacher:
 
     min  CE(cls) + CE(dist)
-    s.t. g_cc  = within-class cross-correlation(z_cls, z_dist) <= eps_cc
+    s.t. g_cka = within-class debiased linear CKA(z_cls, z_dist)   <= eps_cka
          g_var = within-class std floor hinge of each token       <= 0
 
 Within-class residuals r_k = z_k - M_k[y]: M_k are running class means (EMA) of each token's
 final-norm features. The constraints are computed only on clean (not mixed) batches, so that each
 image has a single class (Mixup/CutMix with probability --mix-prob per batch, same in every run).
 
-    g_cc  = mean_ij C_ij^2,   C = std(r_cls)^T std(r_dist) / B   (D x D, standardized over the batch)
+    g_cka = CKA_u(r_cls, r_dist): linear CKA with the unbiased HSIC estimator (Song et al. 2012,
+            Nguyen et al. 2021), 1 = same information (also under any rotation), ~0 = unrelated.
+            (A mean squared cross-correlation, the first version, is ~1/D for identical tokens with
+            decorrelated dimensions and cannot tell identical from independent tokens.)
     g_var = mean_d relu(var_min - std_d(r_k)), summed over the two tokens
 
 Modes (--mode):
-    none        CE only (run A). g_cc / g_var are only measured.
-    penalty     CE + w_cc * g_cc + w_var * g_var (run B, fixed weights)
+    none        CE only (run A). g_cka / g_var are only measured.
+    penalty     CE + w_cka * g_cka + w_var * g_var (run B, fixed weights)
     lagrangian  augmented Lagrangian (run C):
-                    L = CE + mu_cc * g_cc + rho/2 relu(g_cc - eps_cc)^2 + mu_var * g_var + rho/2 g_var^2
+                    L = CE + mu_cka * g_cka + rho/2 relu(g_cka - eps_cka)^2 + mu_var * g_var + rho/2 g_var^2
                 dual ascent once per epoch on the epoch mean of g (clean batches):
                     mu <- clip(mu + dual_lr * (lr_t / lr_max) * (mean g - eps), 0, mu_max)
 In penalty / lagrangian the constraint terms are off for the first --constraint-warmup epochs.
@@ -119,6 +122,23 @@ def cross_corr(r1, r2):
     """Mean squared cross-correlation between two [B, D] feature sets (float32)."""
     r1, r2 = standardize(r1.float()), standardize(r2.float())
     return (r1.T @ r2 / r1.shape[0]).pow(2).mean()
+
+
+def _hsic_u(x, y):
+    """Unbiased HSIC (Song et al. 2012) of linear kernels K = x x^T, L = y y^T, from the features (O(n D))."""
+    n = x.shape[0]
+    kd = (x * x).sum(1)                      # diag K
+    ld = (y * y).sum(1)                      # diag L
+    tr_kl = (x.T @ y).pow(2).sum() - (kd * ld).sum()          # sum_{i != j} K_ij L_ij
+    k1 = x @ x.sum(0) - kd                   # K~ 1   (K~ = K with zero diagonal)
+    l1 = y @ y.sum(0) - ld                   # L~ 1
+    return (tr_kl + k1.sum() * l1.sum() / ((n - 1) * (n - 2)) - 2.0 / (n - 2) * (k1 * l1).sum()) / (n * (n - 3))
+
+
+def cka_u(x, y, eps=1e-12):
+    """Debiased linear CKA between [n, D] feature sets (float32 at least)."""
+    x, y = x.float(), y.float()
+    return _hsic_u(x, y) / (_hsic_u(x, x).clamp_min(eps) * _hsic_u(y, y).clamp_min(eps)).sqrt()
 
 
 def std_hinge(r, var_min, eps=1e-4):
@@ -238,6 +258,26 @@ def probe_r2(x, y, device, seed=0, mlp_steps=500):
     return lin, mlp_r2
 
 
+def batch_cka_u(rc, rd, y, batch=256, seed=0):
+    """g on random test batches of `batch` images (as in training), and with z_dist shuffled within class
+    (pairs of different images of the same class): mean and std over batches. The shuffled value is the
+    noise floor of g at this batch size -> eps."""
+    g = torch.Generator().manual_seed(seed)
+    perm = torch.empty_like(y)
+    for c in y.unique():
+        idx = (y == c).nonzero().squeeze(1)
+        perm[idx] = idx[torch.randperm(len(idx), generator=g)]
+    order = torch.randperm(len(y), generator=g)
+    same, shuf = [], []
+    for i in range(0, len(y) - batch + 1, batch):
+        b = order[i:i + batch]
+        same.append(cka_u(rc[b], rd[b]).item())
+        shuf.append(cka_u(rc[b], rd[perm[b]]).item())
+    same, shuf = torch.tensor(same), torch.tensor(shuf)
+    return {'g_batch': same.mean().item(), 'g_batch_std': same.std().item(),
+            'g_shuf': shuf.mean().item(), 'g_shuf_std': shuf.std().item()}
+
+
 def evaluate(model, loader, device, amp_dtype):
     zc, zd, lc, ld, y = extract(model, loader, device, amp_dtype)
     acc = {n: 100.0 * (lg.argmax(1) == y).float().mean().item()
@@ -246,8 +286,9 @@ def evaluate(model, loader, device, amp_dtype):
     lin_cd, mlp_cd = probe_r2(zc, zd, device)
     lin_dc, mlp_dc = probe_r2(zd, zc, device)
     div = {
-        'wcc': cross_corr(rc, rd).item(),                       # within-class cross-correlation
-        'cc': cross_corr(zc, zd).item(),                        # total cross-correlation
+        'wcka_u': cka_u(rc.double(), rd.double()).item(),       # within-class debiased CKA (= g, full test set)
+        **batch_cka_u(rc, rd, y),                               # g per batch of 256 + its noise floor
+        'wcc': cross_corr(rc, rd).item(),                       # first g (mean squared cross-correlation)
         'wstd_cls': rc.std(0).mean().item(), 'wstd_dist': rd.std(0).mean().item(),
         'wstd_min_cls': rc.std(0).min().item(), 'wstd_min_dist': rd.std(0).min().item(),
         'cos': F.cosine_similarity(zc, zd, dim=1).mean().item(),
@@ -319,9 +360,9 @@ def main():
     p.add_argument('--mode',          required=True, choices=['none', 'penalty', 'lagrangian'])
     p.add_argument('--arch',          default='vit_s', choices=list(ARCHS))
     # constraints
-    p.add_argument('--eps-cc',        type=float, default=None, help='default 2 / micro-batch (noise floor x 2)')
+    p.add_argument('--eps-cka',       type=float, default=None, help='g_cka bound (from the shuffled-pair noise floor of run A)')
     p.add_argument('--var-min',       type=float, default=0.0, help='within-class std floor (0 = no variance constraint)')
-    p.add_argument('--w-cc',          type=float, default=1.0, help='penalty mode')
+    p.add_argument('--w-cka',         type=float, default=1.0, help='penalty mode')
     p.add_argument('--w-var',         type=float, default=1.0, help='penalty mode')
     p.add_argument('--dual-lr',       type=float, default=10.0)
     p.add_argument('--rho',           type=float, default=10.0)
@@ -356,7 +397,8 @@ def main():
     assert args.batch_size % args.micro_batch == 0
     accum = args.batch_size // args.micro_batch
     lr = args.lr or 5e-4 * args.batch_size / 512
-    eps_cc = args.eps_cc if args.eps_cc is not None else 2.0 / args.micro_batch
+    eps_cka = args.eps_cka
+    assert args.mode == 'none' or eps_cka is not None, '--eps-cka is required for penalty / lagrangian'
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     amp_dtype = torch.bfloat16
     os.makedirs(args.output_dir, exist_ok=True)
@@ -366,7 +408,7 @@ def main():
     print(f'torch {torch.__version__}  device {device}'
           f'{" (" + torch.cuda.get_device_name() + ")" if device.type == "cuda" else ""}', flush=True)
     print(f'args: {vars(args)}', flush=True)
-    print(f'lr {lr:.2e}, global batch {args.batch_size} = {accum} x {args.micro_batch}, eps_cc {eps_cc:.4f}', flush=True)
+    print(f'lr {lr:.2e}, global batch {args.batch_size} = {accum} x {args.micro_batch}, eps_cka {eps_cka}', flush=True)
 
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
 
@@ -403,7 +445,7 @@ def main():
     soft_ce = SoftTargetCrossEntropy()
 
     # dual state: multipliers + running sums of g over the clean micro-batches of the current epoch
-    extra = {'mu_cc': 0.0, 'mu_var': 0.0, 'sum_cc': 0.0, 'sum_var': 0.0, 'n_clean': 0, 'means': None}
+    extra = {'mu_cka': 0.0, 'mu_var': 0.0, 'sum_cka': 0.0, 'sum_var': 0.0, 'n_clean': 0, 'means': None}
 
     start_epoch, start_step, global_step = 0, 0, 0
     if (args.resume or args.eval_only) and os.path.exists(ckpt_path):
@@ -411,7 +453,8 @@ def main():
         model.load_state_dict(ckpt['model'])
         optimizer.load_state_dict(ckpt['optimizer'])
         start_epoch, start_step, global_step = ckpt['epoch'], ckpt['step'], ckpt['global_step']
-        extra = ckpt['extra']
+        old = {'mu_cc': 'mu_cka', 'sum_cc': 'sum_cka'}  # checkpoints of the first g (run A)
+        extra = {old.get(k, k): v for k, v in ckpt['extra'].items()}
         means.load_state_dict(extra['means'])
         torch.set_rng_state(ckpt['rng_torch'])
         if ckpt['rng_cuda'] is not None and device.type == 'cuda':
@@ -419,7 +462,7 @@ def main():
         np.random.set_state(ckpt['rng_numpy'])
         random.setstate(ckpt['rng_python'])
         print(f'Resumed: epoch {start_epoch}, step {start_step}/{steps_per_epoch}, global step {global_step}, '
-              f'mu_cc {extra["mu_cc"]:.4f} mu_var {extra["mu_var"]:.4f}', flush=True)
+              f'mu_cka {extra["mu_cka"]:.4f} mu_var {extra["mu_var"]:.4f}', flush=True)
 
     if args.eval_only:
         run_eval(f'ep {start_epoch - 1}', model, val_loader, args, device, amp_dtype, with_simplecil=True)
@@ -447,7 +490,7 @@ def main():
         step = start_step
         scheduler.step_update(global_step)
         constrained = args.mode != 'none' and epoch >= args.constraint_warmup
-        meter = torch.zeros(4)  # ce_cls, ce_dist, g_cc, g_var (g on clean batches only)
+        meter = torch.zeros(4)  # ce_cls, ce_dist, g_cka, g_var (g on clean batches only)
         n_meter, n_clean_log, data_time, t_log = 0, 0, 0.0, time.time()
 
         while step < steps_per_epoch:
@@ -470,25 +513,25 @@ def main():
                 ce_c = soft_ce(cls_logits.float(), soft_targets)
                 ce_d = soft_ce(dist_logits[0].float(), soft_targets)
                 loss = args.w_ce * (ce_c + ce_d)
-                g_cc = g_var = torch.zeros((), device=device)
+                g_cka = g_var = torch.zeros((), device=device)
 
                 if clean:
                     z = torch.stack([tokens[:, 0], tokens[:, 1]])          # [2, B, D]
                     r = means.residuals(z, targets)
-                    g_cc = cross_corr(r[0], r[1])
+                    g_cka = cka_u(r[0], r[1])
                     if args.var_min > 0:
                         g_var = std_hinge(r[0], args.var_min) + std_hinge(r[1], args.var_min)
                     if constrained and args.mode == 'penalty':
-                        loss = loss + args.w_cc * g_cc + args.w_var * g_var
+                        loss = loss + args.w_cka * g_cka + args.w_var * g_var
                     elif constrained and args.mode == 'lagrangian':
-                        loss = (loss + extra['mu_cc'] * g_cc + args.rho / 2 * F.relu(g_cc - eps_cc) ** 2
+                        loss = (loss + extra['mu_cka'] * g_cka + args.rho / 2 * F.relu(g_cka - eps_cka) ** 2
                                 + extra['mu_var'] * g_var + args.rho / 2 * g_var ** 2)
                     means.update(z.detach(), targets)
-                    extra['sum_cc'] += g_cc.item(); extra['sum_var'] += g_var.item(); extra['n_clean'] += 1
+                    extra['sum_cka'] += g_cka.item(); extra['sum_var'] += g_var.item(); extra['n_clean'] += 1
                     n_clean_log += 1
 
                 (loss / accum).backward()
-                meter += torch.tensor([ce_c.item(), ce_d.item(), g_cc.item(), g_var.item()])
+                meter += torch.tensor([ce_c.item(), ce_d.item(), g_cka.item(), g_var.item()])
                 n_meter += 1
 
             optimizer.step()
@@ -502,8 +545,8 @@ def main():
                 ips = n_meter * args.micro_batch / dt
                 m = meter.tolist()
                 print(f'[ep {epoch} step {step}/{steps_per_epoch}] ce_cls={m[0] / n_meter:.4f} '
-                      f'ce_dist={m[1] / n_meter:.4f} g_cc={m[2] / max(n_clean_log, 1):.4f} '
-                      f'g_var={m[3] / max(n_clean_log, 1):.4f} mu_cc={extra["mu_cc"]:.3f} '
+                      f'ce_dist={m[1] / n_meter:.4f} g_cka={m[2] / max(n_clean_log, 1):.4f} '
+                      f'g_var={m[3] / max(n_clean_log, 1):.4f} mu_cka={extra["mu_cka"]:.3f} '
                       f'mu_var={extra["mu_var"]:.3f} lr={optimizer.param_groups[0]["lr"]:.2e} '
                       f'{ips:.1f} img/s data_wait={100 * data_time / dt:.0f}%', flush=True)
                 meter.zero_(); n_meter, n_clean_log, data_time, t_log = 0, 0, 0.0, time.time()
@@ -527,16 +570,16 @@ def main():
 
         # dual ascent on the epoch means of g (clean batches)
         n = max(extra['n_clean'], 1)
-        mean_cc, mean_var = extra['sum_cc'] / n, extra['sum_var'] / n
+        mean_cka, mean_var = extra['sum_cka'] / n, extra['sum_var'] / n
         if args.mode == 'lagrangian' and constrained:
             scale = args.dual_lr * optimizer.param_groups[0]['lr'] / lr
-            extra['mu_cc'] = float(np.clip(extra['mu_cc'] + scale * (mean_cc - eps_cc), 0, args.mu_max))
+            extra['mu_cka'] = float(np.clip(extra['mu_cka'] + scale * (mean_cka - eps_cka), 0, args.mu_max))
             if args.var_min > 0:
                 extra['mu_var'] = float(np.clip(extra['mu_var'] + scale * mean_var, 0, args.mu_max))
-        print(f'[ep {epoch} dual] mean g_cc={mean_cc:.4f} (eps {eps_cc:.4f}) mean g_var={mean_var:.4f} '
-              f'clean batches={extra["n_clean"]} -> mu_cc={extra["mu_cc"]:.4f} mu_var={extra["mu_var"]:.4f}'
-              f'{"  [mu_max reached]" if max(extra["mu_cc"], extra["mu_var"]) >= args.mu_max else ""}', flush=True)
-        extra.update(sum_cc=0.0, sum_var=0.0, n_clean=0)
+        print(f'[ep {epoch} dual] mean g_cka={mean_cka:.4f} (eps {eps_cka}) mean g_var={mean_var:.4f} '
+              f'clean batches={extra["n_clean"]} -> mu_cka={extra["mu_cka"]:.4f} mu_var={extra["mu_var"]:.4f}'
+              f'{"  [mu_max reached]" if max(extra["mu_cka"], extra["mu_var"]) >= args.mu_max else ""}', flush=True)
+        extra.update(sum_cka=0.0, sum_var=0.0, n_clean=0)
 
         checkpoint(epoch + 1, 0)
         last_ckpt = time.time()
