@@ -53,7 +53,7 @@ from timm.data.mixup import mixup_target
 from timm.loss import SoftTargetCrossEntropy
 from timm.optim import create_optimizer_v2
 from timm.scheduler import CosineLRScheduler
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision import transforms
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -278,7 +278,15 @@ def batch_cka_u(rc, rd, y, batch=256, seed=0):
             'g_shuf': shuf.mean().item(), 'g_shuf_std': shuf.std().item()}
 
 
-def evaluate(model, loader, device, amp_dtype):
+def per_class_subset(ds, n, seed=0):
+    """n random images per class of a ListDataset (fixed seed)."""
+    rng, by_class = random.Random(seed), {}
+    for i, (_, y) in enumerate(ds.samples):
+        by_class.setdefault(y, []).append(i)
+    return Subset(ds, sorted(i for idx in by_class.values() for i in rng.sample(idx, min(n, len(idx)))))
+
+
+def evaluate(model, loader, device, amp_dtype, means=None):
     zc, zd, lc, ld, y = extract(model, loader, device, amp_dtype)
     acc = {n: 100.0 * (lg.argmax(1) == y).float().mean().item()
            for n, lg in [('cls', lc), ('dist', ld), ('concat', torch.maximum(lc, ld))]}
@@ -296,6 +304,9 @@ def evaluate(model, loader, device, amp_dtype):
         'wcka_lin': linear_cka(rc.double(), rd.double()), 'wcka_rbf': rbf_cka(rc, rd),
         'r2_lin_c2d': lin_cd, 'r2_mlp_c2d': mlp_cd, 'r2_lin_d2c': lin_dc, 'r2_mlp_d2c': mlp_dc,
     }
+    if means is not None:  # g with the running (EMA) class means of training instead of the exact ones
+        m = means.means.cpu()
+        div['wcka_ema'] = cka_u((zc - m[0][y]).double(), (zd - m[1][y]).double()).item()
     return acc, div
 
 
@@ -320,8 +331,8 @@ def fmt(d):
     return ' '.join(f'{k}={v:.4f}' if abs(v) < 10 else f'{k}={v:.2f}' for k, v in d.items())
 
 
-def run_eval(tag, model, val_loader, args, device, amp_dtype, with_simplecil=False):
-    acc, div = evaluate(model, val_loader, device, amp_dtype)
+def run_eval(tag, model, val_loader, args, device, amp_dtype, with_simplecil=False, means=None):
+    acc, div = evaluate(model, val_loader, device, amp_dtype, means)
     print(f'[{tag} val] {fmt(acc)}', flush=True)
     print(f'[{tag} div] {fmt(div)}', flush=True)
     if with_simplecil:
@@ -391,6 +402,8 @@ def main():
     p.add_argument('--seed',          type=int,   default=0)
     p.add_argument('--resume',        action='store_true')
     p.add_argument('--eval-only',     action='store_true', help='load checkpoint, run evaluation + SimpleCIL, exit')
+    p.add_argument('--eval-train',    type=int,   default=0,
+                   help='with --eval-only: also evaluate on this many train images per class (test transform)')
     p.add_argument('--benchmark',     action='store_true', help='dataloader throughput before training')
     args = p.parse_args()
 
@@ -465,7 +478,15 @@ def main():
               f'mu_cka {extra["mu_cka"]:.4f} mu_var {extra["mu_var"]:.4f}', flush=True)
 
     if args.eval_only:
-        run_eval(f'ep {start_epoch - 1}', model, val_loader, args, device, amp_dtype, with_simplecil=True)
+        if args.eval_train:
+            train_eval_ds = per_class_subset(
+                ListDataset(args.data, 'train.txt', 0, args.num_classes, test_transform()), args.eval_train)
+            train_eval_loader = DataLoader(train_eval_ds, batch_size=args.micro_batch, shuffle=False,
+                                           num_workers=args.num_workers, pin_memory=True)
+            run_eval(f'ep {start_epoch - 1} train{args.eval_train}', model, train_eval_loader, args, device,
+                     amp_dtype, means=means)
+        run_eval(f'ep {start_epoch - 1}', model, val_loader, args, device, amp_dtype, with_simplecil=True,
+                 means=means)
         return
 
     end_epoch = min(start_epoch + args.run_epochs, args.epochs) if args.run_epochs else args.epochs

@@ -21,6 +21,7 @@
 #   EPS_CKA   bound on the within-class debiased CKA (from run A's shuffled-pair noise floor)
 #   VAR_MIN   within-class std floor for B / C (default 0.1, below run A's minimum dimension 0.13)
 #   EVAL_ONLY=1  evaluation + SimpleCIL of the last checkpoint, no training
+#   EVAL_TRAIN=N with EVAL_ONLY: also evaluate on N train images per class (test transform)
 # Each job resumes from the last checkpoint; SIGUSR1 5 min before the limit -> checkpoint and exit.
 
 set -euo pipefail
@@ -51,6 +52,7 @@ export TMPDIR=/tmp
 echo "Node: $(hostname)  TAG=$TAG"
 
 EXTRA=()
+[ -n "${EVAL_TRAIN:-}" ] && EXTRA+=(--eval-train "$EVAL_TRAIN")
 [ "${EVAL_ONLY:-0}" = "1" ] && EXTRA+=(--eval-only)
 
 # exec: python replaces the batch shell, so it receives SIGUSR1 directly
