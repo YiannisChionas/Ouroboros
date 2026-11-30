@@ -84,6 +84,7 @@ def get_loaders(args: dict):
     normalize          = args.get('normalize',          'in1k')
     extend_channel     = args.get('extend_channel',     None)
     class_order        = args.get('class_order',        None)  # list of original class ids, in task order (no shuffle)
+    train_augment      = args.get('train_augment',      None)  # optional extra train augmentations, see get_transforms
 
     normalize = _NORMALIZE_PRESETS[normalize]
 
@@ -96,7 +97,8 @@ def get_loaders(args: dict):
                                                      crop = crop,
                                                      flip = flip,
                                                      normalize=normalize,
-                                                     extend_channel=extend_channel
+                                                     extend_channel=extend_channel,
+                                                     train_augment=train_augment
                                                      )
 
     # datasets
@@ -337,8 +339,21 @@ def get_dataset(dataset, path, increment, classes_first_task, validation, train_
     return train_dataset, validation_dataset, test_dataset, classes_per_task
 
 
-def get_transforms(resize, pad, crop, flip, normalize, extend_channel):
-    """Unpack transformations and apply to train or test splits"""
+def get_transforms(resize, pad, crop, flip, normalize, extend_channel, train_augment=None):
+    """Unpack transformations and apply to train or test splits
+
+    train_augment (optional dict, config key "train_augment"; None -> the original train pipeline). Every key
+    is optional and only affects the train split:
+        interpolation  (str)   RandomResizedCrop interpolation, e.g. "bicubic" (default: torchvision bilinear)
+        color_jitter   (float) ColorJitter(brightness=contrast=saturation=value), after the flip
+        randaug        (str)   timm RandAugment config, e.g. "rand-m9-mstd0.5-inc1", after the flip
+        random_erasing (float) timm RandomErasing probability (mode "pixel", 1 box), after Normalize
+    DeiT train recipe without Mixup/CutMix (as in pretrain_vit_orth.py; timm drops color jitter with RandAugment):
+        {"interpolation": "bicubic", "randaug": "rand-m9-mstd0.5-inc1", "random_erasing": 0.25}
+    """
+    aug = dict(train_augment or {})
+    unknown = set(aug) - {'interpolation', 'color_jitter', 'randaug', 'random_erasing'}
+    assert not unknown, f'unknown train_augment keys: {sorted(unknown)}'
 
     train_transformation_list = []
     test_transformation_list = []
@@ -356,12 +371,31 @@ def get_transforms(resize, pad, crop, flip, normalize, extend_channel):
 
     # crop
     if crop is not None:
-        train_transformation_list.append(transforms.RandomResizedCrop(crop))
+        if 'interpolation' in aug:
+            train_transformation_list.append(
+                transforms.RandomResizedCrop(crop, interpolation=InterpolationMode(aug['interpolation'])))
+        else:
+            train_transformation_list.append(transforms.RandomResizedCrop(crop))
         test_transformation_list.append(transforms.CenterCrop(crop))
 
     # flips
     if flip:
         train_transformation_list.append(transforms.RandomHorizontalFlip())
+
+    # optional extra train augmentations (train_augment)
+    if aug.get('color_jitter'):
+        cj = float(aug['color_jitter'])
+        train_transformation_list.append(transforms.ColorJitter(cj, cj, cj))
+    if aug.get('randaug'):
+        from timm.data.auto_augment import rand_augment_transform
+        from timm.data.transforms import str_to_pil_interp
+        size = crop if crop is not None else resize
+        size = min(size) if isinstance(size, (tuple, list)) else size
+        mean = normalize[0] if normalize is not None else (0.485, 0.456, 0.406)
+        hparams = dict(translate_const=int(size * 0.45), img_mean=tuple(min(255, round(255 * x)) for x in mean))
+        if 'interpolation' in aug:
+            hparams['interpolation'] = str_to_pil_interp(aug['interpolation'])
+        train_transformation_list.append(rand_augment_transform(aug['randaug'], hparams))
 
     # to tensor
     train_transformation_list.append(transforms.ToTensor())
@@ -371,6 +405,11 @@ def get_transforms(resize, pad, crop, flip, normalize, extend_channel):
     if normalize is not None:
         train_transformation_list.append(transforms.Normalize(mean=normalize[0], std=normalize[1]))
         test_transformation_list.append(transforms.Normalize(mean=normalize[0], std=normalize[1]))
+
+    if aug.get('random_erasing'):
+        from timm.data.random_erasing import RandomErasing
+        train_transformation_list.append(RandomErasing(float(aug['random_erasing']), mode='pixel', max_count=1,
+                                                       device='cpu'))
 
     # gray to rgb
     if extend_channel is not None:
