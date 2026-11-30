@@ -38,6 +38,7 @@ Single process, global batch via gradient accumulation. Resumable mid-epoch:
 """
 
 import argparse
+import copy
 import os
 import random
 import signal
@@ -50,6 +51,7 @@ import torch.nn.functional as F
 from PIL import Image
 from timm.data import create_transform, Mixup, IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD
 from timm.data.mixup import mixup_target
+from timm.layers import DropPath
 from timm.loss import SoftTargetCrossEntropy
 from timm.optim import create_optimizer_v2
 from timm.scheduler import CosineLRScheduler
@@ -327,6 +329,50 @@ def simplecil(model, data_dir, lo, hi, micro_batch, num_workers, device, amp_dty
     return out
 
 
+@torch.no_grad()
+def diag_g(model, args, device, amp_dtype, means, seed=0):
+    """g on args.eval_train train images per class under each factor that differs between the training
+    measurement and the evaluation: augmentation (train transform without Mixup/CutMix), BatchNorm of the
+    conv stem in train mode (batch statistics), drop path. The last condition reproduces training.
+    Shuffled forward batches of micro_batch images; g_fwd_ema = mean over forward batches of g with the EMA
+    class means (as in training). The weights (incl. BN running statistics) are restored after each condition."""
+    tfs = {'clean': test_transform(), 'aug': train_transform()}
+    conds = [('clean', False, False), ('aug', False, False), ('clean', True, False),
+             ('clean', False, True), ('clean', True, True), ('aug', True, True)]
+    state = copy.deepcopy(model.state_dict())
+    m = means.means
+    for aug, bn, dp in conds:
+        torch.manual_seed(seed)
+        ds = per_class_subset(ListDataset(args.data, 'train.txt', 0, args.num_classes, tfs[aug]), args.eval_train)
+        loader = DataLoader(ds, batch_size=args.micro_batch, shuffle=True, drop_last=True,
+                            num_workers=args.num_workers, pin_memory=True,
+                            generator=torch.Generator().manual_seed(seed))
+        model.eval()
+        for mod in model.modules():
+            if isinstance(mod, torch.nn.modules.batchnorm._BatchNorm):
+                mod.train(bn)
+            elif isinstance(mod, DropPath):
+                mod.train(dp)
+        zc, zd, ys, g_fwd = [], [], [], []
+        for images, y in loader:
+            images, y = images.to(device, non_blocking=True), y.to(device)
+            with torch.autocast(device.type, dtype=amp_dtype, enabled=device.type == "cuda"):
+                tokens = model.forward_tokens(images)
+            g_fwd.append(cka_u(tokens[:, 0].float() - m[0][y], tokens[:, 1].float() - m[1][y]).item())
+            zc.append(tokens[:, 0].float().cpu()); zd.append(tokens[:, 1].float().cpu()); ys.append(y.cpu())
+        model.load_state_dict(state)
+        zc, zd, y = torch.cat(zc), torch.cat(zd), torch.cat(ys)
+        rc, rd = class_residuals(zc, y), class_residuals(zd, y)
+        mc = m.cpu()
+        g_fwd = torch.tensor(g_fwd)
+        out = {'wcka_u': cka_u(rc.double(), rd.double()).item(), **batch_cka_u(rc, rd, y),
+               'g_fwd_ema': g_fwd.mean().item(), 'g_fwd_ema_std': g_fwd.std().item(),
+               'wcka_ema': cka_u((zc - mc[0][y]).double(), (zd - mc[1][y]).double()).item(),
+               'wstd_cls': rc.std(0).mean().item(), 'wstd_dist': rd.std(0).mean().item()}
+        print(f'[diag aug={aug:5s} bn_train={int(bn)} drop_path={int(dp)}] {fmt(out)}', flush=True)
+    model.train()
+
+
 def fmt(d):
     return ' '.join(f'{k}={v:.4f}' if abs(v) < 10 else f'{k}={v:.2f}' for k, v in d.items())
 
@@ -404,6 +450,8 @@ def main():
     p.add_argument('--eval-only',     action='store_true', help='load checkpoint, run evaluation + SimpleCIL, exit')
     p.add_argument('--eval-train',    type=int,   default=0,
                    help='with --eval-only: also evaluate on this many train images per class (test transform)')
+    p.add_argument('--diag-g',        action='store_true',
+                   help='with --eval-only --eval-train N: g under augmentation / BN train mode / drop path')
     p.add_argument('--benchmark',     action='store_true', help='dataloader throughput before training')
     args = p.parse_args()
 
@@ -485,6 +533,9 @@ def main():
                                            num_workers=args.num_workers, pin_memory=True)
             run_eval(f'ep {start_epoch - 1} train{args.eval_train}', model, train_eval_loader, args, device,
                      amp_dtype, means=means)
+            if args.diag_g:
+                diag_g(model, args, device, amp_dtype, means)
+                return
         run_eval(f'ep {start_epoch - 1}', model, val_loader, args, device, amp_dtype, with_simplecil=True,
                  means=means)
         return
