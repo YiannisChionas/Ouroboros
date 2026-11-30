@@ -329,6 +329,58 @@ def simplecil(model, data_dir, lo, hi, micro_batch, num_workers, device, amp_dty
     return out
 
 
+class MultiView(Dataset):
+    """k independently transformed views of each image: ([k, 3, H, W], label)."""
+
+    def __init__(self, ds, indices, k):
+        self.ds, self.indices, self.k = ds, indices, k
+
+    def __len__(self):
+        return len(self.indices)
+
+    def __getitem__(self, i):
+        path, y = self.ds.samples[self.indices[i]]
+        img = Image.open(path).convert('RGB')
+        return torch.stack([self.ds.transform(img) for _ in range(self.k)]), y
+
+
+@torch.no_grad()
+def diag_views(model, args, device, amp_dtype, seed=0):
+    """Split the within-class variation under augmentation (train transform without Mixup/CutMix, model in
+    eval mode) into a between-image part (mean of the k views of each image, minus its class mean) and a
+    within-image part (each view minus its image mean), and report g on each.
+    args.eval_train images per class, args.diag_views views per image."""
+    k = args.diag_views
+    base = ListDataset(args.data, 'train.txt', 0, args.num_classes, train_transform())
+    indices = per_class_subset(base, args.eval_train).indices
+    loader = DataLoader(MultiView(base, indices, k), batch_size=max(1, args.micro_batch // k), shuffle=False,
+                        num_workers=args.num_workers, pin_memory=True)
+    torch.manual_seed(seed)
+    model.eval()
+    zc, zd, ys = [], [], []
+    for views, y in loader:
+        b = views.shape[0]
+        with torch.autocast(device.type, dtype=amp_dtype, enabled=device.type == "cuda"):
+            tokens = model.forward_tokens(views.flatten(0, 1).to(device, non_blocking=True))
+        zc.append(tokens[:, 0].float().cpu().view(b, k, -1)); zd.append(tokens[:, 1].float().cpu().view(b, k, -1))
+        ys.append(y)
+    model.train()
+    zc, zd, y = torch.cat(zc), torch.cat(zd), torch.cat(ys)              # [N, k, D], [N]
+    mc, md = zc.mean(1), zd.mean(1)                                      # image means [N, D]
+    bc, bd = class_residuals(mc, y), class_residuals(md, y)              # between images, within class
+    wc, wd = (zc - mc[:, None]).flatten(0, 1), (zd - md[:, None]).flatten(0, 1)   # within image
+    yk = y.repeat_interleave(k)
+    tc, td = class_residuals(zc.flatten(0, 1), yk), class_residuals(zd.flatten(0, 1), yk)  # all views
+    between = batch_cka_u(bc, bd, y)
+    out = {'g_all_views': cka_u(tc.double(), td.double()).item(),
+           'g_between_img': cka_u(bc.double(), bd.double()).item(),
+           'g_between_img_shuf': between['g_shuf'],
+           'g_within_img': cka_u(wc.double(), wd.double()).item(),
+           'var_within_img_frac_cls': (wc.pow(2).sum() / tc.pow(2).sum()).item(),
+           'var_within_img_frac_dist': (wd.pow(2).sum() / td.pow(2).sum()).item()}
+    print(f'[diag views k={k} n/class={args.eval_train}] {fmt(out)}', flush=True)
+
+
 @torch.no_grad()
 def diag_g(model, args, device, amp_dtype, means, seed=0):
     """g on args.eval_train train images per class under each factor that differs between the training
@@ -452,6 +504,8 @@ def main():
                    help='with --eval-only: also evaluate on this many train images per class (test transform)')
     p.add_argument('--diag-g',        action='store_true',
                    help='with --eval-only --eval-train N: g under augmentation / BN train mode / drop path')
+    p.add_argument('--diag-views',    type=int,   default=0,
+                   help='with --eval-only --eval-train N: g between images vs between augmented views (k views)')
     p.add_argument('--benchmark',     action='store_true', help='dataloader throughput before training')
     args = p.parse_args()
 
@@ -526,6 +580,10 @@ def main():
               f'mu_cka {extra["mu_cka"]:.4f} mu_var {extra["mu_var"]:.4f}', flush=True)
 
     if args.eval_only:
+        if args.diag_views:
+            assert args.eval_train, '--diag-views needs --eval-train N'
+            diag_views(model, args, device, amp_dtype)
+            return
         if args.eval_train:
             train_eval_ds = per_class_subset(
                 ListDataset(args.data, 'train.txt', 0, args.num_classes, test_transform()), args.eval_train)

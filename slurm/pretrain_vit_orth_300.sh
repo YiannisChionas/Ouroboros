@@ -23,6 +23,7 @@
 #   EVAL_ONLY=1  evaluation + SimpleCIL of the last checkpoint, no training
 #   EVAL_TRAIN=N with EVAL_ONLY: also evaluate on N train images per class (test transform)
 #   DIAG_G=1     with EVAL_ONLY + EVAL_TRAIN: g under augmentation / BN train mode / drop path, then exit
+#   DIAG_VIEWS=K with EVAL_ONLY + EVAL_TRAIN: g between images vs between K augmented views, then exit
 # Each job resumes from the last checkpoint; SIGUSR1 5 min before the limit -> checkpoint and exit.
 
 set -euo pipefail
@@ -55,6 +56,7 @@ echo "Node: $(hostname)  TAG=$TAG"
 EXTRA=()
 [ -n "${EVAL_TRAIN:-}" ] && EXTRA+=(--eval-train "$EVAL_TRAIN")
 [ "${DIAG_G:-0}" = "1" ] && EXTRA+=(--diag-g)
+[ -n "${DIAG_VIEWS:-}" ] && EXTRA+=(--diag-views "$DIAG_VIEWS")
 [ "${EVAL_ONLY:-0}" = "1" ] && EXTRA+=(--eval-only)
 
 # exec: python replaces the batch shell, so it receives SIGUSR1 directly
