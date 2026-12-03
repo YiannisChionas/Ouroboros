@@ -105,19 +105,27 @@ def eval_overlap(model, loader, device, amp_dtype, constrained_blocks):
     was_training = model.training
     model.eval()
     probe = PrefixAttention(model, range(len(model.blocks)))
-    sums, n = torch.zeros(len(model.blocks)), 0
+    L = len(model.blocks)
+    sums, ent, n = torch.zeros(L), torch.zeros(L, 2), 0
     for images, _ in loader:
         with torch.autocast(device.type, dtype=amp_dtype, enabled=device.type == 'cuda'):
             model.forward_tokens(images.to(device, non_blocking=True))
             for i in probe.blocks:
-                sums[i] += probe.overlap(i).sum().item()
+                a = probe.maps(i)                                          # [B, P, num_patches]
+                sums[i] += torch.minimum(a[:, 0], a[:, 1]).sum(-1).sum().item()
+                h = -(a * a.clamp_min(1e-12).log()).sum(-1) / np.log(a.shape[-1])   # [B, P], 1 = uniform
+                ent[i] += h[:, :2].sum(0).cpu()
         n += images.shape[0]
         probe.clear()
     probe.remove()
     model.train(was_training)
-    per_block = sums / n
+    per_block, ent = sums / n, ent / n
     out = {f'o_b{i}': v for i, v in enumerate(per_block.tolist())}
     out['o_constrained'] = per_block[list(constrained_blocks)].mean().item()
+    # normalised entropy of each token's map (1 = uniform over the patches): a high overlap of two near-uniform
+    # maps means "both look everywhere", not "both look at the same place"
+    out.update({f'h_cls_b{i}': ent[i, 0].item() for i in range(L)})
+    out.update({f'h_dist_b{i}': ent[i, 1].item() for i in range(L)})
     return out
 
 
