@@ -5,10 +5,16 @@ Same model, data, recipe and resume logic as pretrain_vit_orth_v2.py (ViT-S conv
 trained on ground truth, 200 mammal classes of iNat-500). The constraint is on what each head's decision depends on
 (Teney et al., CVPR 2022, "Evading the simplicity bias"), not on the token features (g, v1) or the attention maps (v2):
 
-    s_k   = logit of head k for its own predicted class (top-1 of head k; Teney: better than the GT class or the loss)
+    s_k   = u . z_k, the SAME readout u for both tokens: u = W_cls[y] + W_dist[y] (detached),
+            y = argmax of the summed logits (detached)
     G_k   = d s_k / d x                       input gradient, [3, 224, 224] per image
     a     = mean over images of cos^2(G_cls, G_dist)   (squared: opposite gradients also mean the same pixels)
     min CE(cls) + CE(dist)   s.t.  a <= eps_grad
+
+With a shared readout the two gradients can differ only through the token features. The per-head readout of
+Teney (s_k = logit_k[argmax_k], separate networks there) differs already when the two token features are identical,
+through the two heads (A30: per-head cos^2 0.86 with feature cos 0.9997), so the model could satisfy it by reading
+different directions of the same feature; it is only measured (grad_cos2_heads) in the eval.
 
 a is computed on the first --grad-images images of each CLEAN micro-batch (no Mixup/CutMix) in a second forward
 with x.requires_grad and create_graph=True (double backprop), so the constraint gradient reaches the weights.
@@ -19,7 +25,7 @@ The constraint term is off for the first --constraint-warmup epochs.
 
 Evaluation (clean test images, model in eval mode): everything of pretrain_vit_orth_v2 (top-1, g, cos, probe R^2,
 attention overlap / entropy per block) + on --eval-grad-images test images: a = mean cos^2 of the input gradients and
-the saliency overlap sum_p min(S_cls, S_dist) (S_k = |G_k| summed over the channels, normalised over the pixels;
+the saliency overlap, with the shared readout and with the per-head readout (_heads), sum_p min(S_cls, S_dist) (S_k = |G_k| summed over the channels, normalised over the pixels;
 1 = same saliency map); SimpleCIL on classes 200-499 at the end.
 --eval-only evaluates --weights (a vit_orth_final.pth) or, if not given, <output-dir>/checkpoint.pth.
 """
@@ -58,18 +64,34 @@ def _on_sigusr1(signum, frame):
 # Input gradients of the two heads
 # ----------------------------------------------------------------------------
 
-def input_gradients(model, images, device, amp_dtype, create_graph):
-    """G_cls, G_dist: d logit_k[argmax_k] / d x, [n, 3, H, W] each (float32)."""
+def input_gradients(model, images, device, amp_dtype, create_graph, readouts=('shared',)):
+    """Input gradients of the two tokens, [n, 3, H, W] each (float32), per readout:
+
+      'shared': s_k = u . z_k with the SAME u for both tokens, u = W_cls[y] + W_dist[y] (detached),
+                y = argmax of the summed logits (detached). The two gradients can differ only through the token
+                features, not through the heads (two heads reading different directions of the same feature).
+      'heads':  s_k = logit_k[argmax_k] (Teney et al.: each head's own top score). Differs already when the token
+                features are identical (A30: cos^2 0.86 with feature cos 0.9997) -> measured only.
+    Returns {readout: (G_cls, G_dist)}."""
     x = images.detach().clone().requires_grad_(True)
     # math SDPA backend: the fused / flash attention kernels have no double backward
     with torch.autocast(device.type, dtype=amp_dtype, enabled=device.type == 'cuda'), sdpa_kernel(SDPBackend.MATH):
-        cls_logits, dist_logits = model.forward_head(model.forward_tokens(x))
-    grads = []
-    for logits in (cls_logits, dist_logits[0]):
-        logits = logits.float()
-        s = logits.gather(1, logits.argmax(1, keepdim=True).detach()).sum()
-        grads.append(torch.autograd.grad(s, x, create_graph=create_graph, retain_graph=True)[0])
-    return grads
+        tokens = model.forward_tokens(x)
+        cls_logits, dist_logits = model.forward_head(tokens)
+    z_c, z_d = tokens[:, 0].float(), tokens[:, 1].float()
+    cls_logits, dist_logits = cls_logits.float(), dist_logits[0].float()
+    out = {}
+    for r in readouts:
+        if r == 'shared':
+            y = (cls_logits + dist_logits).argmax(1).detach()
+            u = (model.head.weight[y] + model.heads_dist[0].weight[y]).detach().float()
+            scores = ((u * z_c).sum(), (u * z_d).sum())
+        elif r == 'heads':
+            scores = tuple(lg.gather(1, lg.argmax(1, keepdim=True).detach()).sum() for lg in (cls_logits, dist_logits))
+        else:
+            raise ValueError(r)
+        out[r] = tuple(torch.autograd.grad(s, x, create_graph=create_graph, retain_graph=True)[0] for s in scores)
+    return out
 
 
 def grad_alignment(g_c, g_d, eps=1e-12):
@@ -87,17 +109,22 @@ def saliency_overlap(g_c, g_d, eps=1e-12):
 
 
 def eval_grad(model, loader, device, amp_dtype):
-    """Mean cos^2 and saliency overlap on the images of the loader (clean, eval mode)."""
+    """Mean cos^2 and saliency overlap (shared readout = the constrained quantity; per-head readout for reference)
+    on the images of the loader (clean, eval mode)."""
     was_training = model.training
     model.eval()
-    sa, so, n = 0.0, 0.0, 0
+    sums, n = {}, 0
     for images, _ in loader:
-        g_c, g_d = input_gradients(model, images.to(device, non_blocking=True), device, amp_dtype, False)
-        sa += grad_alignment(g_c, g_d).sum().item()
-        so += saliency_overlap(g_c, g_d).sum().item()
+        grads = input_gradients(model, images.to(device, non_blocking=True), device, amp_dtype, False,
+                                readouts=('shared', 'heads'))
+        for r, (g_c, g_d) in grads.items():
+            sfx = '' if r == 'shared' else '_heads'
+            sums['grad_cos2' + sfx] = sums.get('grad_cos2' + sfx, 0.0) + grad_alignment(g_c, g_d).sum().item()
+            sums['saliency_overlap' + sfx] = (sums.get('saliency_overlap' + sfx, 0.0)
+                                              + saliency_overlap(g_c, g_d).sum().item())
         n += images.shape[0]
     model.train(was_training)
-    return {'grad_cos2': sa / n, 'saliency_overlap': so / n}
+    return {k: v / n for k, v in sums.items()}
 
 
 def run_eval(tag, model, val_loader, grad_loader, args, device, amp_dtype, with_simplecil=False):
@@ -280,7 +307,7 @@ def main():
                 if clean:
                     # graph only when the constraint acts (measurement alone needs no double backprop)
                     g_c, g_d = input_gradients(model, images[:args.grad_images], device, amp_dtype,
-                                               create_graph=constrained)
+                                               create_graph=constrained)['shared']
                     a = grad_alignment(g_c, g_d).mean()
                     if constrained and args.mode == 'penalty':
                         loss = loss + args.w_grad * a
