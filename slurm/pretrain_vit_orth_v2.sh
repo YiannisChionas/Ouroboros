@@ -18,6 +18,7 @@
 #   MODE      none | penalty | lagrangian
 #   EPOCHS    total epochs (own cosine schedule)
 #   EPS_ATTN  bound on the overlap (lagrangian)
+#   ATTN_BLOCKS  constrained blocks: unset = 8-11, "all" = 0-11, or underscore-separated (e.g. 4_5_6_7)
 #   EVAL_DIR  eval-only of an existing checkpoint dir (e.g. results/pretraining/vit_orth_300_A_convstem): overlap
 #             per block, g, top-1, SimpleCIL; nothing is written there. TAG / MODE / EPOCHS are then ignored.
 # Each job resumes from the last checkpoint; SIGUSR1 5 min before the limit -> checkpoint and exit.
@@ -46,6 +47,11 @@ fi
 
 EXTRA=()
 [ -n "${EPS_ATTN:-}" ] && EXTRA+=(--eps-attn "$EPS_ATTN")
+case "${ATTN_BLOCKS:-}" in
+  "")  ;;                                             # script default: blocks 8-11
+  all) EXTRA+=(--attn-blocks $(seq 0 11)) ;;
+  *)   EXTRA+=(--attn-blocks ${ATTN_BLOCKS//_/ }) ;;  # e.g. 4_5_6_7
+esac
 
 # exec: python replaces the batch shell, so it receives SIGUSR1 directly
 exec python -u "${PROJECT_DIR}/src/pretrain_vit_orth_v2.py" \
