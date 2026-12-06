@@ -21,6 +21,11 @@ CONDA_ENV="test_env"
 SRC_DATA="/opt/storage/users/${USER}/data/inat500"
 LOCAL_DATA="/var/local/storage/${USER}/inat500"
 DST="/var/local/storage/${USER}/inat500_256"
+# /var/local/storage is scratch (periodic cleanup since 2026-12): submitted before every vit-orth chain,
+# it exits at once when the resized copy is still there
+if [ -f "${DST}/.complete" ]; then
+  echo "Node: $(hostname)  ${DST} already complete, nothing to do"; exit 0
+fi
 mkdir -p "/var/local/storage/${USER}"
 flock "/var/local/storage/${USER}/inat500.lock" bash -c "
   if [ ! -f '${LOCAL_DATA}/.complete' ]; then

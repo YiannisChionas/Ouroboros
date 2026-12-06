@@ -13,6 +13,8 @@
 # pretrained (before CIL) A / B / C and the final (task 29) CIL checkpoints. One pass over the data for all models.
 # RUNS (env, optional): space-separated CIL run names to evaluate instead of the default list (no "start" models
 # then unless START=1); OUT (env, optional): json output name.
+# CKPT_TASK (env, default 29): the CIL checkpoint task (task9.ckpt for 10-task runs);
+# SEEN_HI (env, optional): CIL classes [200, SEEN_HI) already learned -> seen / unseen split (300 after 10 tasks).
 
 set -euo pipefail
 
@@ -32,7 +34,7 @@ if [ -z "${RUNS:-}" ] || [ "${START:-0}" = "1" ]; then
   for X in A B C; do MODELS+=(--model "start_${X}" "${CFG}/lwf_orth_${X}.json"); done
 fi
 for r in ${RUNS:-lwf_orth_A lwf_orth_B lwf_orth_C lwf_orth_v2_B lwf_orth_v2_C lwf_orth_v3_A_f5 lwf_orth_v3_B_f5 lwf_orth_v3_C_f5 lwf_orth_v3_A_cls_f5}; do
-  MODELS+=(--model "$r" "${CFG}/${r}.json" "${RES}/${r}/10/models/task29.ckpt")
+  MODELS+=(--model "$r" "${CFG}/${r}.json" "${RES}/${r}/10/models/task${CKPT_TASK:-29}.ckpt")
 done
 
 source "${BASE_DIR}/miniconda3/etc/profile.d/conda.sh"
@@ -44,4 +46,5 @@ python -u "${PROJECT_DIR}/src/analyze_ncm.py" \
   --data "$DATA" \
   --out  "${PROJECT_DIR}/results/analysis/${OUT:-ncm_vit_orth}.json" \
   --batch 256 --workers 3 \
+  ${SEEN_HI:+--seen-hi "$SEEN_HI"} \
   "${MODELS[@]}"

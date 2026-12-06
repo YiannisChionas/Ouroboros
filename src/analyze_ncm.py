@@ -17,6 +17,10 @@ Reported top-1 (%):
     all500_hi     500-way, test images of classes [split, 500)      (CIL classes)
     hi300         (500 - split)-way among the CIL classes only, their test images (= pretraining SimpleCIL)
     lo200         split-way among the pretraining classes only, their test images
+  with --seen-hi H (CIL classes [split, H) already learned, e.g. a task-9 checkpoint: H = 300):
+    all500_seen / all500_unseen   500-way, test images of the seen [split, H) / unseen [H, 500) CIL classes
+    seen_only     (H - split)-way among the seen classes only (the classes TAg is computed on)
+    unseen_only   (500 - H)-way among the unseen classes only
 --max-per-class limits the images per class (local smoke tests only).
 """
 import argparse
@@ -106,6 +110,8 @@ def main():
     p.add_argument('--model', nargs='+', action='append', required=True, metavar='NAME CONFIG [CKPT]')
     p.add_argument('--num-classes', type=int, default=500)
     p.add_argument('--split', type=int, default=200)
+    p.add_argument('--seen-hi', type=int, default=None,
+                   help='CIL classes [split, seen_hi) already learned (e.g. 300 after 10 tasks): adds seen / unseen')
     p.add_argument('--batch', type=int, default=256)
     p.add_argument('--workers', type=int, default=3)
     p.add_argument('--max-per-class', type=int, default=None)
@@ -113,7 +119,8 @@ def main():
     for m in a.model:
         assert len(m) in (2, 3), f'--model NAME CONFIG [CKPT], got {m}'
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    C, S = a.num_classes, a.split
+    C, S, H = a.num_classes, a.split, a.seen_hi
+    assert H is None or S < H <= C
 
     models = {m[0]: load_backbone(m[1], m[2] if len(m) == 3 else None).to(device) for m in a.model}
 
@@ -148,22 +155,30 @@ def main():
             pred = sim.argmax(1)
             pred_hi = sim[:, S:].argmax(1) + S
             pred_lo = sim[:, :S].argmax(1)
-            for ev, mask, pr in [('all500', torch.ones_like(lo), pred), ('all500_lo', lo, pred),
-                                 ('all500_hi', hi, pred), ('hi300', hi, pred_hi), ('lo200', lo, pred_lo)]:
+            evs = [('all500', torch.ones_like(lo), pred), ('all500_lo', lo, pred),
+                   ('all500_hi', hi, pred), ('hi300', hi, pred_hi), ('lo200', lo, pred_lo)]
+            if H is not None:
+                seen, unseen = (y >= S) & (y < H), y >= H
+                evs += [('all500_seen', seen, pred), ('all500_unseen', unseen, pred),
+                        ('seen_only', seen, sim[:, S:H].argmax(1) + S),        # = the classes TAg is computed on
+                        ('unseen_only', unseen, sim[:, H:].argmax(1) + H)]
+            for ev, mask, pr in evs:
                 hits[(name, k, ev)] += ((pr == y) & mask).sum().item()
                 num[(name, k, ev)] += mask.sum().item()
 
     run(models, loader('test.txt'), device, add_test)
 
     evals = ['all500', 'all500_lo', 'all500_hi', 'hi300', 'lo200']
+    if H is not None:
+        evals += ['all500_seen', 'all500_unseen', 'seen_only', 'unseen_only']
     res = {name: {k: {ev: 100.0 * hits[(name, k, ev)] / max(num[(name, k, ev)], 1) for ev in evals}
                   for k in ['cls', 'dist', 'concat']} for name in models}
-    print('\nNCM top-1 (%): ' + ' '.join(evals))
+    print('\nNCM top-1 (%): ' + ' '.join(f'{ev:>6s}' for ev in evals))
     for name in models:
         for k in ['cls', 'dist', 'concat']:
             print(f'{name:28s} {k:7s} ' + ' '.join(f'{res[name][k][ev]:6.1f}' for ev in evals))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    json.dump({'models': {m[0]: m[1:] for m in a.model}, 'results': res}, open(a.out, 'w'), indent=1)
+    json.dump({'models': {m[0]: m[1:] for m in a.model}, 'split': S, 'seen_hi': H, 'results': res}, open(a.out, 'w'), indent=1)
     print(f'saved {a.out}')
 
 

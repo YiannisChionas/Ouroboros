@@ -8,6 +8,8 @@ description: Διαχείριση του HUA HPC cluster (SLURM) για το Our
 > **Παραβίαση του οδηγού = process kill χωρίς προειδοποίηση, επανάληψη = BAN** → μήνες πίσω.
 > Πριν από **κάθε** ενέργεια στο HPC ελέγχω ότι είναι συμβατή με τους κανόνες §1. Αν έχω αμφιβολία, **ρωτάω τον χρήστη πριν**.
 > Επίσημος οδηγός: https://gitlab.hua.gr/hpc/hpc-cluster-guide (clone: `git@gitlab.hua.gr:hpc/hpc-cluster-guide.git`).
+>
+> **Incident 2026-12 — ΤΕΛΕΥΤΑΙΑ προειδοποίηση των admins.** Κάποιος χρήστης γέμισε τη μνήμη του login node και το VM κόλλησε (HPC εκτός για μέρες). Οι admins: (α) καμία εργασία στον login node, **ρητά και εργαλεία όπως Claude Code / VS Code server**· (β) όποιος δίνει πρόσβαση σε AI πρέπει να του εξηγεί ότι τα μηχανήματα είναι **κοινόχρηστα** και να μην υπερβάλλει σε πόρους — «επιθετικά» scripts → **περιορισμός πόρων του χρήστη**· (γ) επόμενο βήμα: περιορισμός των εντολών που επιτρέπονται στους users. Άρα: **ελάχιστες, σύντομες, ελαφριές εντολές στον login node, μετρημένοι πόροι στα jobs, τίποτα «για σιγουριά»**. Το Claude Code τρέχει **μόνο τοπικά** (Mac) και στέλνει μεμονωμένες εντολές με `ssh hpc`.
 
 Scripts του skill (τρέχουν **μόνο τοπικά**, `S=.claude/skills/hpc/scripts`):
 
@@ -29,14 +31,22 @@ Scripts του skill (τρέχουν **μόνο τοπικά**, `S=.claude/skill
 - `git pull --rebase`
 - `sbatch`, `squeue`, `sacct`, `scancel`, `scontrol show job`, `scontrol update job` (dependency/partition δικών μας jobs), `sinfo`, `scontrol show partition|node`, `sacctmgr show assoc`
 - `mkdir -p` για log dirs
-- `ls`, `tail`, `grep`, `head` σε συγκεκριμένα αρχεία (σύντομες, one-shot) — **όχι** `du`/`find` σε μεγάλα dirs (π.χ. datasets)
-- `rm` για logs/results με **λίστα που αποφασίστηκε τοπικά** — μόνο λίγα/μεγάλα αρχεία. Φάκελοι με χιλιάδες μικρά αρχεία (datasets, `.cache` του HF download) σβήνονται με **CPU SLURM job** στο obiwan (`sbatch --wrap='rm -rf ...'`), γιατί στο NFS παίρνουν δεκάδες λεπτά.
+- `ls`, `tail`, `grep`, `head` σε **λίγα συγκεκριμένα μικρά αρχεία** (σύντομες, one-shot) — **όχι** `du`/`find` σε μεγάλα dirs (π.χ. datasets). Για περισσότερα από μερικά αρχεία (π.χ. όλα τα `.out` ενός run, πολλά runs): `sync_logs.sh` (rsync) και ανάλυση **τοπικά**
+- `rm` για logs/results με **λίστα αρχείων που αποφασίστηκε τοπικά** — μόνο λίγα/μεγάλα αρχεία, **όχι** `rm -rf` φακέλων. Φάκελοι (και κάθε τι με πολλά αρχεία: datasets, `.cache` του HF download, παλιά results) σβήνονται με **CPU SLURM job** στο obiwan (`sbatch --wrap='rm -rf ...'`)
 - `rsync` HPC → local (τρέχει **από το local**)
+
+Πρακτικοί κανόνες (incident 2026-12):
+- **Μία** `ssh hpc` ανά έλεγχο, με λίγες εντολές μαζί· όχι πολλές συνδέσεις στη σειρά ή παράλληλα, όχι polling (έλεγχος μόνο όταν το ζητήσει ο χρήστης).
+- Shell `for` μόνο για λίγα στοιχεία με ελαφριές εντολές (π.χ. `sbatch` 3–8 jobs, `mkdir -p`)· **όχι** loops που διαβάζουν/επεξεργάζονται πολλά αρχεία.
+- Pipes (`grep | awk | tr`) μόνο σε λίγα μικρά αρχεία· **ποτέ** σε μεγάλα αρχεία, checkpoints ή datasets.
+- Αν μια εντολή μπορεί να πάρει πάνω από λίγα δευτερόλεπτα ή πολλή μνήμη → **όχι** στον login node: SLURM job ή rsync + τοπικά.
 
 ### Απαγορεύεται στον login node
 - `python` (parsing logs, cleanup, ανάλυση, imports torch κλπ)
 - interactive sessions, `tail -f`, loops/watch, μακροσκελή `find`/`grep -r`
 - `pip install` / αλλαγές στο conda env χωρίς ρητή άδεια του χρήστη
+- εργαλεία/servers: **Claude Code**, VS Code server, jupyter, tmux/screen με δουλειές κλπ
+- `rm -rf` φακέλων, `cp`/`tar`/`gzip`/`rsync` μέσα στο cluster (μεγάλα αρχεία) — μόνο ως SLURM job
 
 **Κάθε ανάλυση γίνεται τοπικά**: rsync τα logs → Python εδώ → αν χρειάζεται διαγραφή στο HPC, στέλνω μόνο έτοιμη λίστα με `ssh hpc "rm ..."`.
 **Εργασίες χωρίς GPU** (downloads, extraction, preprocessing, αναλύσεις): **μόνο ως SLURM job χωρίς `--gres`**, ποτέ στον login node.
@@ -47,6 +57,8 @@ Scripts του skill (τρέχουν **μόνο τοπικά**, `S=.claude/skill
 ### Όρια και δίκαιη χρήση
 - Account `basic`, QoS `normal`: **max 2 jobs ταυτόχρονα ανά χρήστη σε όλα τα partitions μαζί**, max **5h** ανά job. Μακριά runs = αλυσίδες jobs + checkpoint.
 - Ζητάω **μόνο ό,τι χρειάζεται**: `--gres=gpu:1`, `--cpus-per-task=4`, `--ntasks=1` πάντα.
+- **Από 2026-12-07: default και max 16 CPUs ανά job** σε κάθε partition εκτός του solo (εμείς 4). Μνήμη: ρητό `--mem` (16G για training/eval, 1–8G για CPU jobs), όχι περισσότερη «για σιγουριά».
+- Δίκαιη χρήση της ουράς: οι αλυσίδες σε 2 lanes, χωρίς δεκάδες jobs στην ουρά ταυτόχρονα· eval/αναλύσεις σε **ένα** job για όλα τα μοντέλα (ένα πέρασμα στα δεδομένα), όχι ένα job ανά μοντέλο.
 - Jobs με >1 GPU (και οι MIG slices μετράνε ως GPU) ή πολλά CPUs: **μόνο μετά από έγκριση admins** (`hpc-admin@hua.gr` ή issue στο repo του οδηγού). Το ότι ένα partition φαίνεται ελεύθερο **δεν** το δικαιολογεί.
 - Compute nodes: **CUDA 11.8** — συμβατά PyTorch builds.
 
@@ -66,6 +78,7 @@ Scripts του skill (τρέχουν **μόνο τοπικά**, `S=.claude/skill
 - `/home` (NFS) — code, conda envs, logs, results. Σύμπτωμα υπέρβασης: `Disk quota exceeded` / `could not close .git/index.lock`, και jobs που αποτυγχάνουν σε δευτερόλεπτα με **άδεια** `.out`/`.err` (exit 1:0). Τότε jobs μέτρησης/καθαρισμού γράφουν output στο `/opt/storage/users/${USER}`.
 - `/opt/storage/datasets`, `/opt/storage/users/${USER}` — NFS, **αργά**, εκτός quota. Εδώ η **πηγή των datasets** (`/opt/storage/users/it219111/data/<name>`): τα jobs τη διαβάζουν μόνο για να γεμίσουν το αντίγραφο στο `/var/local` όταν λείπει.
 - `/var/local/storage/${USER}` — **γρήγορος τοπικός δίσκος του compute node** (μετράει στο quota των 200G). Τα job scripts **αντιγράφουν** τα δεδομένα εκεί αν δεν υπάρχουν (με `flock`, βλ. §5) και διαβάζουν από εκεί. Διαγραφή όταν τελειώσουν τα πειράματα.
+  - **Από την εβδομάδα 2026-12-07 είναι scratch: περιοδικός έλεγχος σβήνει αρχεία που δεν χρησιμοποιούνται.** Κανένα job δεν υποθέτει ότι τα δεδομένα είναι εκεί: κάθε script πρέπει να τα **ξαναφτιάχνει** όταν λείπει το `.complete`. ⚠ Τα scripts του `inat500_256` (vit-orth) σήμερα **αποτυγχάνουν** αν λείπει (`run slurm/data/resize_inat500_256.sh first`) → ή ξανατρέχει το resize job πριν από την αλυσίδα, ή τα scripts αλλάζουν να το ξαναφτιάχνουν (TODO). Τίποτα μοναδικό (checkpoints, αποτελέσματα) δεν αποθηκεύεται εκεί.
 - Κρατάμε μόνο ό,τι χρειάζεται. **Τα αρχεία μπορεί να διαγραφούν από τους admins χωρίς προειδοποίηση** → logs γίνονται rsync τοπικά, checkpoints μακριών runs (pretraining) αντιγράφονται τοπικά περιοδικά.
 - **ΠΟΤΕ** μη σβήσεις `results/pretraining/vit_hydra_full/vit_hydra_final.pth`.
 
