@@ -38,7 +38,7 @@
     "resize": 256,
     "crop": 224,
     "approach_args": {
-        "lamb_p": 10.0,
+        "lamb_p": 2.5,
         "subspace": "svd",
         "energy": 0.95,
         "backbone_weights": "/home/it219111/git/Ouroboros/results/pretraining/vit_orth_300_A_convstem/vit_orth_final.pth"
