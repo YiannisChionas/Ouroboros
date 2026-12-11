@@ -26,6 +26,7 @@ themselves -- those are reproducible from source and gitignored).
 | `resisc45_dataset_prep/build_resisc45_subset.py` | `RESISC45_subset` |
 | `food101_dataset_prep/build_food101_subset.py` | `Food101_subset` |
 | `xray_dataset_prep/build_xray_subset.py` | `ChestXray14_subset` |
+| `multidomain_prep/build_lists.py` | `train.txt` / `test.txt` / `classes.txt` / `domains.json` over all five subsets (5-task CIL, task = domain) — see [`multidomain_prep/README.md`](multidomain_prep/README.md) |
 
 `HEST_subset` was built outside this repo (see its own README for the
 script and steps, in the MM-SDG repo).

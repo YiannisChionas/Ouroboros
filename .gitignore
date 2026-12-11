@@ -23,6 +23,9 @@ data/ChestXray14_subset/*
 !data/food101_dataset_prep/*.py
 !data/xray_dataset_prep
 !data/xray_dataset_prep/*.py
+!data/multidomain_prep
+!data/multidomain_prep/*.py
+!data/multidomain_prep/README.md
 logs/*
 results/*
 docs/*
