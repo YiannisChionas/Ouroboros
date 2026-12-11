@@ -29,22 +29,36 @@ subset only uses "single-finding" images (`Finding Labels` has exactly
 one entry) to keep classification unambiguous, same spirit as
 `GalaxyZoo2_subset`'s mutually-exclusive taxonomy.
 
-Source data: `Data_Entry_2017.csv` (per-image finding labels) from
-either the official NIH release or the Kaggle mirror
-(`nih-chest-xrays/data`); images themselves come from the
+ChestX-ray14 also has many images per patient (follow-up visits), so an
+earlier version of this split (image-level random, same as the other
+`*_subset` datasets) let the same patient's images land in both train
+and test -- patient-level leakage. Fixed by splitting **patients**
+first, same scheme as `HEST_subset`'s WSI-level split: for each class,
+shuffle patients (seed=0), hold out ~20% of them, then pool and sample
+images within each side independently (train pool shuffled with
+seed=0, test pool with seed=1) down to 400 train / 100 test. No patient
+appears in both splits for a given class (verified: zero overlap across
+all 10 classes).
+
+Source data: `Data_Entry_2017_v2020.csv` (per-image finding labels +
+`Patient ID`) and the images themselves both come from the
 [`alkzar90/NIH-Chest-X-ray-dataset`](https://huggingface.co/datasets/alkzar90/NIH-Chest-X-ray-dataset)
 mirror on Hugging Face (12 `images_0XX.zip` archives, several GB each).
 
 ```
-python3 -c "import kaggle; kaggle.api.authenticate(); kaggle.api.dataset_download_file('nih-chest-xrays/data', 'Data_Entry_2017.csv', path='.')"
-unzip Data_Entry_2017.csv.zip
+curl -sL -H "Accept-Encoding: identity" -o Data_Entry_2017_v2020.csv \
+  "https://huggingface.co/datasets/alkzar90/NIH-Chest-X-ray-dataset/resolve/main/data/Data_Entry_2017_v2020.csv"
 
 python3 build_xray_subset.py --output-dir <this folder>
 ```
 
-1. For each of the 10 classes, pool every single-finding image with
-   that label, shuffle (seed=0), and split the first 400 as train, the
-   next 100 as test -- same scheme as the other `*_subset` datasets.
+(The CSV is fetched with `curl` rather than `huggingface_hub`'s own
+downloader because that library's gzip decompression path currently
+errors on this particular file; range-reads of the zip archives below
+are unaffected.)
+
+1. For each of the 10 classes, pool every single-finding image, grouped
+   by patient, then split by patient as described above.
 2. **Images are never fully downloaded.** Each `images_0XX.zip` is
    several GB, so instead of fetching a whole archive this reads its
    central directory over HTTP range requests (a couple of seconds
@@ -59,7 +73,7 @@ The Kaggle mirror (`nih-chest-xrays/data`) serves images as
 individually downloadable files and was tried first, but firing ~5000
 per-file download calls triggered what looked like an infrastructure-
 level anti-abuse block: afterward, every per-file download call failed
-with a generic HTML 404, even to an unrelated dataset. 496 images had
-already landed by then; the rest (4504) were fetched from the Hugging
-Face mirror instead, using the zip range-read approach described above,
-which never hits that kind of per-file-request limit.
+with a generic HTML 404, even to an unrelated dataset. All images here
+come from the Hugging Face mirror instead, via the zip range-read
+approach described above, which never hits that kind of
+per-file-request limit.
