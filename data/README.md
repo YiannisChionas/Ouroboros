@@ -15,8 +15,11 @@ themselves -- those are reproducible from source and gitignored).
 | [`RESISC45_subset`](RESISC45_subset/README.md) | Satellite/aerial scenes | 10 | 400 | 100 |
 | [`Food101_subset`](Food101_subset/README.md) | Food dishes | 10 | 400 | 100 |
 | [`ChestXray14_subset`](ChestXray14_subset/README.md) | Chest X-ray diagnoses | 10 | 400 | 100 |
+| [`Fashion_subset`](Fashion_subset/README.md) | Clothing (color+garment) | 10 | 400 | 100 |
+| [`Fish_subset`](Fish_subset/README.md) | Fish & seafood | 10 | 400 | 100 |
 
-5000 images per dataset, 25,000 images total across all five.
+5000 images per dataset, 35,000 images total across all seven. Working
+toward a 10-domain/10-task benchmark; 3 more domains to go.
 
 ## Build scripts
 
@@ -26,7 +29,9 @@ themselves -- those are reproducible from source and gitignored).
 | `resisc45_dataset_prep/build_resisc45_subset.py` | `RESISC45_subset` |
 | `food101_dataset_prep/build_food101_subset.py` | `Food101_subset` |
 | `xray_dataset_prep/build_xray_subset.py` | `ChestXray14_subset` |
-| `multidomain_prep/build_lists.py` | `train.txt` / `test.txt` / `classes.txt` / `domains.json` over all five subsets (5-task CIL, task = domain) — see [`multidomain_prep/README.md`](multidomain_prep/README.md) |
+| `fashion_dataset_prep/build_fashion_subset.py` | `Fashion_subset` |
+| `fish_dataset_prep/build_fish_subset.py` | `Fish_subset` |
+| `multidomain_prep/build_lists.py` | `train.txt` / `test.txt` / `classes.txt` / `domains.json` over a chosen set of subsets (task = domain) — see [`multidomain_prep/README.md`](multidomain_prep/README.md). Its default `--domains` currently covers the original five; pass `--domains` explicitly to include `Fashion_subset` / `Fish_subset` too. |
 
 `HEST_subset` was built outside this repo (see its own README for the
 script and steps, in the MM-SDG repo).
