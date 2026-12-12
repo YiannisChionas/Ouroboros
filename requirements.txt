@@ -1,5 +1,7 @@
 # Same versions as the HPC env (test_env). On CUDA 11.8 install torch/torchvision with:
 #   python3 -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu118
+# RTX 50 series (Blackwell, e.g. 5070 Ti) needs the CUDA 12.8 builds instead (see PRETRAINING.md):
+#   python3 -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
 torch==2.7.1
 torchvision==0.22.1
 timm==1.0.24
