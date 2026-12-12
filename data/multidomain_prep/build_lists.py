@@ -10,7 +10,7 @@ Output (written into <root>):
     domains.json          domain order, class names and global id range of each domain
 
 Global class ids: domains in --domains order, classes sorted by name inside each domain, so domain d holds the ids
-[10 d, 10 d + 10) and, with "increment": 10 and "class_order": [0..49] in the config, task d = domain d.
+[10 d, 10 d + 10) and, with "increment": 10 and "class_order": [0..(10*n_domains - 1)] in the config, task d = domain d.
 
 Checks (the build fails on any of them unless --no-strict):
   - every domain folder exists and has the same classes in train/ and test/
@@ -29,7 +29,10 @@ import sys
 from pathlib import Path
 
 IMG_EXT = {'.jpg', '.jpeg', '.png'}
-DEFAULT_DOMAINS = ['HEST_subset', 'GalaxyZoo2_subset', 'Food101_subset', 'ChestXray14_subset', 'RESISC45_subset']
+DEFAULT_DOMAINS = [
+    'HEST_subset', 'GalaxyZoo2_subset', 'Food101_subset', 'ChestXray14_subset', 'RESISC45_subset',
+    'Fashion_subset', 'Fish_subset', 'PlantDisease_subset', 'GTSRB_subset', 'Buildings_subset',
+]
 
 
 def list_images(folder):
