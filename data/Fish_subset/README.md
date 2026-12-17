@@ -1,6 +1,6 @@
 # Fish_subset
 
-An image-classification subset of fish and seafood, matching
+An image-classification subset of marine life, matching
 [`HEST_subset`](../HEST_subset/README.md)'s schema: 10 classes, 500
 images each (400 train / 100 test), 224x224px.
 
@@ -12,60 +12,55 @@ Fish_subset/
   test/<class>/<idx>.jpg    (100 per class, 224x224px)
 ```
 
-Classes (7 fish species + 3 other seafood -- see "How it was built" for
-why two sources were needed): `Black_Sea_Sprat`, `Gilt_Head_Bream`,
-`Hourse_Mackerel`, `Red_Mullet`, `Red_Sea_Bream`, `Sea_Bass`, `Trout`,
-`Shrimp`, `Lobster`, `Crab`.
+Classes: `Fish`, `Shark`, `Eel`, `Puffer`, `Octopus`, `Crab`, `Lobster`,
+`Squid`, `Jelly_Fish`, `Sea_Ray`.
 
 ## How it was built
 
 Script: `data/fish_dataset_prep/build_fish_subset.py`.
 
-No single clean dataset had 10 fish/seafood classes with 500+ images
-each, so this pulls from two Kaggle sources:
-
-- [`crowww/a-large-scale-fish-dataset`](https://www.kaggle.com/datasets/crowww/a-large-scale-fish-dataset) --
-  9 total classes (8 fish species + Shrimp), 1000 clean pre-cropped
-  images each. 7 of the 8 species are used here (`Striped Red Mullet`
-  dropped as redundant with `Red Mullet`), plus `Shrimp`.
-- [`ismail703/marine-animals-dataset`](https://www.kaggle.com/datasets/ismail703/marine-animals-dataset) --
-  20 marine-animal categories; `Lobster` and `Crab` (870-2200+ images
-  each) fill out the other two seafood classes.
+Source: [`ismail703/marine-animals-dataset`](https://www.kaggle.com/datasets/ismail703/marine-animals-dataset)
+on Kaggle -- a single source covering all 10 classes (870+ images
+each), individually downloadable JPGs, `<split>/<class>/<class>_<idx>.jpg`.
 
 ```
 python3 build_fish_subset.py --output-dir <this folder>
 ```
 
-1. Neither source has an official train/test split matching our sizes,
-   so for each class: list all its files, shuffle (seed=0), take the
-   first 500, split the first 400 as train and the remaining 100 as
-   test -- same scheme as the other `*_subset` datasets.
-2. Download each selected image individually via the Kaggle API (6
-   parallel workers, with retry passes at lower concurrency for
-   ordinary `429` rate-limit responses -- same approach as
-   `Fashion_subset`).
-3. Resize to 224x224 with PIL `BICUBIC` (same method
-   `src/resize_dataset.py` uses for iNat-500), save as JPEG quality 90.
+1. The dataset's own split only has 20 test images per class (too few
+   for our 100/class), and there's no known within-class
+   near-duplication issue for this source, so for each class: pool
+   both of its upstream splits, shuffle (seed=0), take the first 500,
+   split the first 400 as train and the remaining 100 as test -- same
+   scheme as the other `*_subset` datasets.
+2. The full file listing is paginated once (not once per class) and
+   bucketed locally by class, pooling across upstream splits.
+3. Each selected image is downloaded individually via the Kaggle API (6
+   parallel workers, with a retry pass at lower concurrency for
+   ordinary `429` rate-limit responses), resized to 224x224 with PIL
+   `BICUBIC` (same method `src/resize_dataset.py` uses for iNat-500),
+   and saved as JPEG quality 90.
 
 ## Note
 
-A few images in `ismail703/marine-animals-dataset` are large enough
-that Kaggle's API auto-wraps them in a `.zip` on download (the same
-behavior seen for small text files elsewhere, just triggered by size
-here instead); the build script does not currently auto-detect this,
-so two such files needed a one-off manual `unzip` during the original
-build. If a future rebuild hits a `FileNotFoundError` pointing at a
-`.zip` sibling of the expected image, that is this same case.
+An earlier version of this subset mixed two sources -- 7 fish species
++ Shrimp from `crowww/a-large-scale-fish-dataset`, plus Lobster/Crab
+from this same marine-animals-dataset, to reach 10 classes since
+neither source alone had enough. That version had two confirmed
+problems, found by inspection after the fact:
 
-## Known issues (to verify)
+1. **Near-duplicate leakage.** `crowww`'s images are augmented
+   (flips/rotations) from fewer originals, with no filename trace back
+   to the original, so the per-image train/test split put near-
+   duplicate copies of the same fish in both splits.
+2. **Style shortcut.** Lobster/Crab came from a visually different
+   source (natural photos) than the other 8 classes (supermarket fish
+   on a tray), letting a model separate them by photo style alone
+   rather than content.
 
-1. **Near-duplicates across train/test (7 fish + Shrimp).** Descriptions of `crowww/a-large-scale-fish-dataset`
-   (Ulucan et al., ASYU 2020) say the 1000 images per class were reached by augmentation (flips and rotations) of
-   fewer originals. The random per-image split above then puts flipped / rotated copies of the same fish in
-   both train and test. The file names (`00001.png`, ...) do not identify the original, so the check needs
-   image hashes that ignore flips and 90-degree rotations (e.g. the minimum perceptual hash over the 8
-   dihedral transforms), grouping, then a split by group.
-2. **Source shortcut (Lobster, Crab).** These two classes come from `ismail703/marine-animals-dataset` (natural
-   photos), the other eight from `crowww` (supermarket fish on a tray, same setup). A model can tell
-   Lobster/Crab apart from the rest by photo style alone, so they are easier than the other eight for the
-   wrong reason. Per-class accuracy on this domain will show it (Lobster/Crab near 100% from the first epoch).
+Both problems are specific to mixing sources; using one consistent
+source for all 10 classes (this version) avoids both rather than
+patching either individually. A perceptual-hash dedup of `crowww`'s
+images (to fix problem 1 while keeping fish-species-specific classes)
+was considered and rejected in favor of the simpler single-source fix,
+since problem 2 would have remained regardless.

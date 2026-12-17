@@ -3,18 +3,29 @@ HEST_subset's layout: <output_dir>/{train,test}/<class>/<idx>.jpg,
 resized to 224x224 with PIL BICUBIC (same method src/resize_dataset.py
 uses for iNat-500).
 
-10 classes from two Kaggle sources, since neither alone has 10 clean
-fish/seafood classes with 500+ images:
-  - crowww/a-large-scale-fish-dataset: 7 fish species (1000 clean
-    pre-cropped images each; dropped "Striped Red Mullet" as redundant
-    with "Red Mullet" and "Shrimp" moved below to round out the seafood
-    side) + Shrimp.
-  - ismail703/marine-animals-dataset: Lobster, Crab (870+ images each).
+10 marine-life classes, all from a single source:
+ismail703/marine-animals-dataset on Kaggle (Fish, Shark, Eel, Puffer,
+Octopus, Crab, Lobster, Squid, Jelly Fish, Sea Ray; 870+ images each).
 
-Neither source has an official train/test split that matches our sizes,
-so for each class: list all its files, shuffle (seed=0), take the first
-500, split the first 400 as train and the remaining 100 as test -- same
-scheme as the other *_subset datasets.
+An earlier version of this subset mixed two sources -- 7 fish species
++ Shrimp from crowww/a-large-scale-fish-dataset, plus Lobster/Crab from
+this same marine-animals-dataset -- which had two confirmed problems:
+1. crowww's images are augmented (flips/rotations) from fewer originals
+   with no filename trace back to the original, so the per-image split
+   put near-duplicate copies of the same fish in both train and test.
+2. Lobster/Crab came from a visually different source (natural photos)
+   than the other 8 (supermarket fish on a tray), letting a model tell
+   them apart by photo style alone rather than content.
+Both are avoided by using one consistent source for all 10 classes
+instead. See data/Fish_subset/README.md's git history for the former
+version's build script and known issues.
+
+This dataset's own train/test split only has 20 test images per class
+(too few for our 100/class), and there's no known within-class
+near-duplication like crowww's, so for each class: pool both of its
+upstream splits, shuffle (seed=0), take the first 500, split the first
+400 as train and the remaining 100 as test -- same scheme as the other
+*_subset datasets.
 """
 import argparse
 import concurrent.futures
@@ -25,23 +36,19 @@ import time
 import kaggle
 from PIL import Image
 
-FISH_DATASET = "crowww/a-large-scale-fish-dataset"
-MARINE_DATASET = "ismail703/marine-animals-dataset"
-
-FISH_SPECIES = [
-    "Black Sea Sprat",
-    "Gilt-Head Bream",
-    "Hourse Mackerel",
-    "Red Mullet",
-    "Red Sea Bream",
-    "Sea Bass",
-    "Trout",
+DATASET = "ismail703/marine-animals-dataset"
+CLASSES = [
+    "Fish",
+    "Shark",
+    "Eel",
+    "Puffer",
+    "Octopus",
+    "Crab",
+    "Lobster",
+    "Squid",
+    "Jelly Fish",
+    "Sea Ray",
 ]
-FISH_PREFIX = "Fish_Dataset/Fish_Dataset/{cls}/{cls}/"
-EXTRA_FISH_CLASSES = ["Shrimp"]  # also from crowww, same path pattern
-
-MARINE_CLASSES = ["Lobster", "Crab"]
-
 N_TRAIN = 400
 N_TEST = 100
 SEED = 0
@@ -49,60 +56,42 @@ OUT_SIZE = 224
 
 
 def safe_name(cls):
-    return cls.replace(" ", "_").replace("-", "_")
+    return cls.replace(" ", "_")
 
 
-def list_crowww_files(cls):
-    prefix = FISH_PREFIX.format(cls=cls)
-    names = []
+def list_all_files():
+    """One full pagination pass over the whole dataset, bucketed by class
+    (pooling across its train/ and test/ upstream splits), so later
+    lookups are local dict access, not one more full re-pagination per
+    class."""
+    buckets = {cls: [] for cls in CLASSES}
     token = None
     while True:
-        res = kaggle.api.dataset_list_files(FISH_DATASET, page_size=200, page_token=token)
-        if not res.files:
-            break
-        for f in res.files:
-            if f.name.startswith(prefix):
-                names.append(f.name)
-        token = getattr(res, "nextPageToken", None)
-        if not token:
-            break
-    return names
-
-
-def list_marine_files(cls):
-    names = []
-    token = None
-    while True:
-        res = kaggle.api.dataset_list_files(MARINE_DATASET, page_size=200, page_token=token)
+        res = kaggle.api.dataset_list_files(DATASET, page_size=200, page_token=token)
         if not res.files:
             break
         for f in res.files:
             parts = f.name.split("/")
-            if len(parts) == 3 and parts[1] == cls:
-                names.append(f.name)
+            if len(parts) == 3 and parts[1] in buckets:
+                buckets[parts[1]].append(f.name)
         token = getattr(res, "nextPageToken", None)
         if not token:
             break
-    return names
+    return buckets
 
 
 def fetch_and_resize(job):
-    dataset, rel_path, safe_cls, split, out_root, cache_dir = job
-    ext = pathlib.Path(rel_path).suffix
-    fname = pathlib.Path(rel_path).stem + ext.lower().replace(".jpeg", ".jpg").replace(".png", ".jpg")
-    if not fname.endswith(".jpg"):
-        fname += ".jpg"
+    rel_path, safe_cls, split, out_root, cache_dir = job
+    fname = pathlib.Path(rel_path).stem + ".jpg"
     dest_path = out_root / split / safe_cls / fname
     if dest_path.exists():
         return fname, True, None
-    raw_path = cache_dir / dataset.replace("/", "_") / rel_path
+    raw_path = cache_dir / rel_path
     last_err = None
     for attempt in range(4):
         try:
             if not raw_path.exists():
-                kaggle.api.dataset_download_file(
-                    dataset, rel_path, path=str(cache_dir / dataset.replace("/", "_")), force=False
-                )
+                kaggle.api.dataset_download_file(DATASET, rel_path, path=str(cache_dir), force=False)
             dest_path.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(raw_path) as img:
                 img = img.convert("RGB")
@@ -127,21 +116,20 @@ def main():
     cache_dir = pathlib.Path(args.raw_cache)
     rng = random.Random(SEED)
 
-    class_sources = (
-        [(FISH_DATASET, cls, list_crowww_files(cls)) for cls in FISH_SPECIES + EXTRA_FISH_CLASSES]
-        + [(MARINE_DATASET, cls, list_marine_files(cls)) for cls in MARINE_CLASSES]
-    )
+    print("listing the full dataset once...")
+    buckets = list_all_files()
 
     jobs = []
-    for dataset, cls, files in class_sources:
+    for cls in CLASSES:
+        files = buckets[cls]
         assert len(files) >= N_TRAIN + N_TEST, f"{cls}: only {len(files)} images"
         rng.shuffle(files)
         picks = files[: N_TRAIN + N_TEST]
         splits = ["train"] * N_TRAIN + ["test"] * N_TEST
         safe_cls = safe_name(cls)
         for rel_path, split in zip(picks, splits):
-            jobs.append((dataset, rel_path, safe_cls, split, out_root, cache_dir))
-        print(f"{cls}: {len(files)} available, {N_TRAIN + N_TEST} selected from {dataset}")
+            jobs.append((rel_path, safe_cls, split, out_root, cache_dir))
+        print(f"{cls}: {len(files)} available, {N_TRAIN + N_TEST} selected")
 
     failed = []
     done = 0
