@@ -37,7 +37,7 @@ planned 10-domain/10-task benchmark is complete.
 | `plantdisease_dataset_prep/build_plantdisease_subset.py` | `PlantDisease_subset` |
 | `gtsrb_dataset_prep/build_gtsrb_subset.py` | `GTSRB_subset` |
 | `buildings_dataset_prep/build_buildings_subset.py` | `Buildings_subset` |
-| `multidomain_prep/build_lists.py` | `train.txt` / `test.txt` / `classes.txt` / `domains.json` over a chosen set of subsets (task = domain) — see [`multidomain_prep/README.md`](multidomain_prep/README.md). Its default `--domains` currently covers only the original five; pass `--domains` explicitly (10 names, in task order) to build the full 10-task benchmark. |
+| `multidomain_prep/build_lists.py` | `train.txt` / `test.txt` / `classes.txt` / `domains.json` over a chosen set of subsets (task = domain) — see [`multidomain_prep/README.md`](multidomain_prep/README.md). Its default `--domains` covers all ten, in the task order of its README; pass `--domains` for another order or a subset. |
 
 `HEST_subset` was built outside this repo (see its own README for the
 script and steps, in the MM-SDG repo).

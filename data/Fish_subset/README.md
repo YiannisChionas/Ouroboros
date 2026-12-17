@@ -56,3 +56,16 @@ here instead); the build script does not currently auto-detect this,
 so two such files needed a one-off manual `unzip` during the original
 build. If a future rebuild hits a `FileNotFoundError` pointing at a
 `.zip` sibling of the expected image, that is this same case.
+
+## Known issues (to verify)
+
+1. **Near-duplicates across train/test (7 fish + Shrimp).** Descriptions of `crowww/a-large-scale-fish-dataset`
+   (Ulucan et al., ASYU 2020) say the 1000 images per class were reached by augmentation (flips and rotations) of
+   fewer originals. The random per-image split above then puts flipped / rotated copies of the same fish in
+   both train and test. The file names (`00001.png`, ...) do not identify the original, so the check needs
+   image hashes that ignore flips and 90-degree rotations (e.g. the minimum perceptual hash over the 8
+   dihedral transforms), grouping, then a split by group.
+2. **Source shortcut (Lobster, Crab).** These two classes come from `ismail703/marine-animals-dataset` (natural
+   photos), the other eight from `crowww` (supermarket fish on a tray, same setup). A model can tell
+   Lobster/Crab apart from the rest by photo style alone, so they are easier than the other eight for the
+   wrong reason. Per-class accuracy on this domain will show it (Lobster/Crab near 100% from the first epoch).
