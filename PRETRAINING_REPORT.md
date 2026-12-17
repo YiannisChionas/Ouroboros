@@ -103,11 +103,13 @@ one containing a colon) breaks YAML parsing (`"datasets.0" must be a string`). F
 naming the key `"Pretraining data"` instead, which goes through the plain Markdown-bullet
 path.
 
-## Open check (review 2026-12-17)
+## Open check (review 2026-12-17) -- confirmed and fixed
 
-`timm.create_model('vit_small_patch16_224')` carries the default `augreg_in21k_ft_in1k` `pretrained_cfg`, whose
-mean/std are (0.5, 0.5, 0.5), while this run trained with the ImageNet mean/std (`IMAGENET_DEFAULT_MEAN/STD`).
-If the pushed `config.json` of `YiannisChionas/vit_small_patch16_224.inat500` kept 0.5, anything that resolves the
-data config from the model (`timm.data.resolve_data_config`, `create_transform` from `pretrained_cfg`) normalizes
-wrongly. Check `config.json` on the Hub; if needed, set `pretrained_cfg['mean'/'std']` to the ImageNet values and
-push again.
+The pushed `config.json` did have the problem the check predicted: it carried the default
+`augreg_in21k_ft_in1k` `pretrained_cfg` (mean=std=(0.5, 0.5, 0.5), and a misleading
+`"tag": "augreg_in21k_ft_in1k"`, both leftover from the plain `timm.create_model('vit_small_patch16_224', pretrained=False, ...)`
+call used before loading the trained weights), while this run actually trained with
+`IMAGENET_DEFAULT_MEAN/STD`. Fixed by uploading a corrected `config.json` (ImageNet mean/std,
+`tag` removed, nested `num_classes` corrected from 1000 to 500) to the same Hub repo. Verified:
+`timm.data.resolve_data_config(model=timm.create_model("hf-hub:YiannisChionas/vit_small_patch16_224.inat500", pretrained=True))`
+now returns the correct ImageNet mean/std.

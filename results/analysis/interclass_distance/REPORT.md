@@ -8,16 +8,16 @@ How separable a domain's own 10 classes are from each other (mean pairwise dista
 
 | Domain | Mean in-domain distance |
 |---|---|
-| Fish_subset | 0.444 |
-| RESISC45_subset | 0.443 |
-| Fashion_subset | 0.438 |
-| Food101_subset | 0.300 |
-| Buildings_subset | 0.293 |
-| GTSRB_subset | 0.248 |
-| HEST_subset | 0.238 |
-| PlantDisease_subset | 0.174 |
-| GalaxyZoo2_subset | 0.014 |
-| ChestXray14_subset | 0.013 |
+| Fish_subset | 0.506 |
+| Fashion_subset | 0.504 |
+| RESISC45_subset | 0.456 |
+| Food101_subset | 0.382 |
+| Buildings_subset | 0.308 |
+| HEST_subset | 0.266 |
+| GTSRB_subset | 0.252 |
+| PlantDisease_subset | 0.161 |
+| GalaxyZoo2_subset | 0.023 |
+| ChestXray14_subset | 0.014 |
 
 ## Between tasks: how different each domain is from the others
 
@@ -25,16 +25,16 @@ Mean distance from a domain's classes to every other domain's classes. Closer do
 
 | Domain | Mean distance to other domains | Closest domain | Farthest domain |
 |---|---|---|---|
-| HEST_subset | 0.805 | PlantDisease_subset | Buildings_subset |
-| GalaxyZoo2_subset | 0.794 | GTSRB_subset | PlantDisease_subset |
-| Food101_subset | 0.822 | Fish_subset | Buildings_subset |
-| ChestXray14_subset | 0.827 | GalaxyZoo2_subset | PlantDisease_subset |
-| RESISC45_subset | 0.809 | Buildings_subset | ChestXray14_subset |
-| Fashion_subset | 0.840 | ChestXray14_subset | PlantDisease_subset |
-| Fish_subset | 0.799 | HEST_subset | Fashion_subset |
-| PlantDisease_subset | 0.873 | HEST_subset | GTSRB_subset |
-| GTSRB_subset | 0.847 | GalaxyZoo2_subset | PlantDisease_subset |
-| Buildings_subset | 0.863 | RESISC45_subset | HEST_subset |
+| HEST_subset | 0.864 | Fish_subset | GTSRB_subset |
+| GalaxyZoo2_subset | 0.841 | GTSRB_subset | Fashion_subset |
+| Food101_subset | 0.899 | Fish_subset | RESISC45_subset |
+| ChestXray14_subset | 0.894 | HEST_subset | PlantDisease_subset |
+| RESISC45_subset | 0.878 | Buildings_subset | Food101_subset |
+| Fashion_subset | 0.916 | ChestXray14_subset | Buildings_subset |
+| Fish_subset | 0.865 | HEST_subset | Fashion_subset |
+| PlantDisease_subset | 0.911 | HEST_subset | GTSRB_subset |
+| GTSRB_subset | 0.920 | GalaxyZoo2_subset | PlantDisease_subset |
+| Buildings_subset | 0.892 | RESISC45_subset | HEST_subset |
 
 ## Full domain x domain matrix
 
@@ -42,16 +42,16 @@ Rows/cols in task order; diagonal = in-domain spread (same numbers as above).
 
 | | HEST_subset | GalaxyZoo2_subset | Food101_subset | ChestXray14_subset | RESISC45_subset | Fashion_subset | Fish_subset | PlantDisease_subset | GTSRB_subset | Buildings_subset |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HEST_subset | 0.24 | 0.74 | 0.79 | 0.76 | 0.79 | 0.80 | 0.70 | 0.70 | 0.95 | 1.02 |
-| GalaxyZoo2_subset | 0.74 | 0.01 | 0.85 | 0.73 | 0.75 | 0.85 | 0.83 | 0.92 | 0.71 | 0.77 |
-| Food101_subset | 0.79 | 0.85 | 0.30 | 0.82 | 0.88 | 0.82 | 0.72 | 0.78 | 0.85 | 0.89 |
-| ChestXray14_subset | 0.76 | 0.73 | 0.82 | 0.01 | 0.88 | 0.76 | 0.84 | 0.92 | 0.84 | 0.90 |
-| RESISC45_subset | 0.79 | 0.75 | 0.88 | 0.88 | 0.44 | 0.86 | 0.74 | 0.84 | 0.83 | 0.71 |
-| Fashion_subset | 0.80 | 0.85 | 0.82 | 0.76 | 0.86 | 0.44 | 0.87 | 0.92 | 0.80 | 0.89 |
-| Fish_subset | 0.70 | 0.83 | 0.72 | 0.84 | 0.74 | 0.87 | 0.44 | 0.79 | 0.86 | 0.84 |
-| PlantDisease_subset | 0.70 | 0.92 | 0.78 | 0.92 | 0.84 | 0.92 | 0.79 | 0.17 | 1.03 | 0.97 |
-| GTSRB_subset | 0.95 | 0.71 | 0.85 | 0.84 | 0.83 | 0.80 | 0.86 | 1.03 | 0.25 | 0.77 |
-| Buildings_subset | 1.02 | 0.77 | 0.89 | 0.90 | 0.71 | 0.89 | 0.84 | 0.97 | 0.77 | 0.29 |
+| HEST_subset | 0.27 | 0.78 | 0.85 | 0.77 | 0.89 | 0.87 | 0.73 | 0.78 | 1.07 | 1.04 |
+| GalaxyZoo2_subset | 0.78 | 0.02 | 0.91 | 0.83 | 0.79 | 0.95 | 0.84 | 0.92 | 0.74 | 0.82 |
+| Food101_subset | 0.85 | 0.91 | 0.38 | 0.92 | 0.96 | 0.91 | 0.83 | 0.83 | 0.94 | 0.94 |
+| ChestXray14_subset | 0.77 | 0.83 | 0.92 | 0.01 | 0.95 | 0.82 | 0.93 | 0.99 | 0.92 | 0.93 |
+| RESISC45_subset | 0.89 | 0.79 | 0.96 | 0.95 | 0.46 | 0.95 | 0.85 | 0.90 | 0.91 | 0.70 |
+| Fashion_subset | 0.87 | 0.95 | 0.91 | 0.82 | 0.95 | 0.50 | 0.95 | 0.94 | 0.90 | 0.96 |
+| Fish_subset | 0.73 | 0.84 | 0.83 | 0.93 | 0.85 | 0.95 | 0.51 | 0.83 | 0.94 | 0.90 |
+| PlantDisease_subset | 0.78 | 0.92 | 0.83 | 0.99 | 0.90 | 0.94 | 0.83 | 0.16 | 1.07 | 0.96 |
+| GTSRB_subset | 1.07 | 0.74 | 0.94 | 0.92 | 0.91 | 0.90 | 0.94 | 1.07 | 0.25 | 0.79 |
+| Buildings_subset | 1.04 | 0.82 | 0.94 | 0.93 | 0.70 | 0.96 | 0.90 | 0.96 | 0.79 | 0.31 |
 
 ## Files
 
@@ -59,16 +59,20 @@ Rows/cols in task order; diagonal = in-domain spread (same numbers as above).
 - `class_distance_heatmap.png` -- all 100x100 class prototypes, full detail.
 - `class_distance_matrix.npy`, `domain_distance_matrix.npy`, `domain_names.json` -- raw arrays.
 
-## Review notes (2026-12-17) -- caveats, not yet fixed
+## Review notes (2026-12-17)
 
-- **Wrong input normalization (bug).** `src/analyze_interclass_distance.py` hardcodes the ImageNet mean/std.
-  `vit_small_patch16_224.augreg_in1k` expects mean = std = (0.5, 0.5, 0.5) (its timm `pretrained_cfg`), so every
-  number in this report comes from off-distribution inputs. Re-run with mean/std taken from `model.pretrained_cfg`.
-- **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features, and all classes
-  of a domain share a large common direction, so in-domain distances shrink towards 0. GalaxyZoo2 (~0.01) and
-  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes cannot be
-  separated"; the scale is also not comparable across domains. A per-domain k-NN / linear-probe accuracy on the
-  frozen features (train -> test) measures task difficulty directly; at minimum, subtract the domain mean before
-  computing in-domain distances.
-- **Test split.** Prototypes are computed on `test.txt`. Fine for a descriptive report; if these numbers are used to
-  choose the task order, recompute them on `train.txt`.
+- **Normalization bug -- fixed.** This report used to hardcode ImageNet mean/std for every
+  backbone; `vit_small_patch16_224.augreg_in1k`'s actual `pretrained_cfg` expects mean=std=
+  (0.5, 0.5, 0.5), not ImageNet stats, so the original numbers above came from off-distribution
+  inputs. `src/analyze_interclass_distance.py` now resolves each model's own mean/std via
+  `timm.data.resolve_data_config(model=...)` instead. The numbers above are from the corrected
+  run.
+- **In-domain distance is not a difficulty measure (still open).** Prototypes are means of
+  L2-normalized features, and all classes of a domain share a large common direction, so
+  in-domain distances shrink towards 0 regardless of real separability. GalaxyZoo2 (~0.02) and
+  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes
+  cannot be separated"; the scale is also not comparable across domains. A per-domain k-NN /
+  linear-probe accuracy on the frozen features (train -> test) would measure task difficulty
+  directly; not done here.
+- **Test split (still open).** Prototypes are computed on `test.txt`. Fine for a descriptive
+  report; if these numbers are used to choose a task order, recompute on `train.txt`.

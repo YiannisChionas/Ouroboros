@@ -1,6 +1,6 @@
 # Inter-class distance report
 
-Backbone: `hf-hub:YiannisChionas/vit_small_patch16_224.inat500` (frozen, pretrained from scratch on iNat-500, not domain-specific). Distance: cosine distance between L2-normalized class-prototype (mean test-image feature) pairs, in [0, 2] -- 0 = identical direction, 1 = orthogonal, 2 = opposite.
+Backbone: `hf-hub:YiannisChionas/vit_small_patch16_224.inat500` (frozen, ImageNet-pretrained, not domain-specific). Distance: cosine distance between L2-normalized class-prototype (mean test-image feature) pairs, in [0, 2] -- 0 = identical direction, 1 = orthogonal, 2 = opposite.
 
 ## In-dataset: class spread within each domain
 
@@ -59,16 +59,24 @@ Rows/cols in task order; diagonal = in-domain spread (same numbers as above).
 - `class_distance_heatmap.png` -- all 100x100 class prototypes, full detail.
 - `class_distance_matrix.npy`, `domain_distance_matrix.npy`, `domain_names.json` -- raw arrays.
 
-## Review notes (2026-12-17) -- caveats, not yet fixed
+## Review notes (2026-12-17)
 
-- **Header fixed by hand.** The script writes "ImageNet-pretrained" for any `--model`; this backbone is the
-  iNat-500 ViT-S/16 (see `PRETRAINING_REPORT.md`). The normalization here (ImageNet mean/std) matches that
-  pretraining, so these numbers are not affected by the bug noted in `interclass_distance/REPORT.md`.
-- **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features, and all classes
-  of a domain share a large common direction, so in-domain distances shrink towards 0. GalaxyZoo2 (~0.01) and
-  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes cannot be
-  separated"; the scale is also not comparable across domains. A per-domain k-NN / linear-probe accuracy on the
-  frozen features (train -> test) measures task difficulty directly; at minimum, subtract the domain mean before
-  computing in-domain distances.
-- **Test split.** Prototypes are computed on `test.txt`. Fine for a descriptive report; if these numbers are used to
-  choose the task order, recompute them on `train.txt`.
+- **Not affected by the normalization bug, but the root cause is also fixed now.** This
+  backbone's numbers were already correct by coincidence -- `pretrain_vit_small.py` trained
+  with ImageNet mean/std, which is what the old hardcoded version of
+  `src/analyze_interclass_distance.py` happened to use. But the Hub model's own `config.json`
+  had the *wrong* `pretrained_cfg` (mean=std=0.5, a misleading `augreg_in21k_ft_in1k` tag) left
+  over from a default `timm.create_model` instantiation -- anyone loading it via
+  `timm.data.resolve_data_config` would have normalized incorrectly. Fixed and pushed; verified
+  `resolve_data_config` now returns the correct ImageNet mean/std. `analyze_interclass_distance.py`
+  itself now also resolves mean/std per-model instead of hardcoding, so it no longer depends on
+  this coincidence either way.
+- **In-domain distance is not a difficulty measure (still open).** Prototypes are means of
+  L2-normalized features, and all classes of a domain share a large common direction, so
+  in-domain distances shrink towards 0 regardless of real separability. GalaxyZoo2 (~0.02) and
+  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes
+  cannot be separated"; the scale is also not comparable across domains. A per-domain k-NN /
+  linear-probe accuracy on the frozen features (train -> test) would measure task difficulty
+  directly; not done here.
+- **Test split (still open).** Prototypes are computed on `test.txt`. Fine for a descriptive
+  report; if these numbers are used to choose a task order, recompute on `train.txt`.

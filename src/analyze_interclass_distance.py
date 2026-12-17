@@ -28,7 +28,6 @@ import timm
 import torch
 import torch.nn.functional as F
 from PIL import Image
-from timm.data import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
@@ -52,13 +51,17 @@ class ListDataset(Dataset):
 
 
 def extract_prototypes(root, device, model_name, batch_size, workers):
-    transform = transforms.Compose(
-        [transforms.ToTensor(), transforms.Normalize(IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD)]
-    )
+    model = timm.create_model(model_name, pretrained=True, num_classes=0).to(device).eval()
+
+    # Each model's own pretrained_cfg, not a hardcoded ImageNet assumption -- augreg_in1k's is
+    # mean=std=(0.5, 0.5, 0.5), not ImageNet stats, and a wrong constant here would silently
+    # feed every model off-distribution inputs.
+    data_cfg = timm.data.resolve_data_config({}, model=model)
+    mean, std = data_cfg["mean"], data_cfg["std"]
+    print(f"  normalization for {model_name}: mean={mean} std={std}")
+    transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean, std)])
     ds = ListDataset(root, "test.txt", transform)
     loader = DataLoader(ds, batch_size=batch_size, num_workers=workers, pin_memory=device.type == "cuda")
-
-    model = timm.create_model(model_name, pretrained=True, num_classes=0).to(device).eval()
 
     sums, counts = defaultdict(lambda: 0), defaultdict(int)
     with torch.no_grad():
