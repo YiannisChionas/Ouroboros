@@ -1,0 +1,92 @@
+# Multidomain10 CIL runs on a local GPU (RTX 5070 Ti)
+
+Four runs on the 10-domain benchmark (task d = domain d, 10 classes each), starting from our iNat-500 ViT-S/16
+(`hf-hub:YiannisChionas/vit_small_patch16_224.inat500`). Configs in `configs/vit_small_inat500/multidomain10/`:
+
+| Config | Approach | What it is |
+|---|---|---|
+| `finetuning.json` | `finetuning` | Lower bound: current task only, no protection of old tasks |
+| `lwf_v2_l1.json` | `lwf_v2` | LwF, KD on the current task's images, λ 1, T 2 |
+| `lwf_oracle_l1.json` | `lwf_oracle` | LwF with KD on the **old tasks'** images (no old labels), λ 1, T 2: upper bound for LwF's KD |
+| `joint_v3.json` | `joint_v3` | Upper bound: at task t, train on all domains 0..t together |
+
+Same recipe for all four: Adam lr 1e-4, cosine to 1e-6, 50 epochs per task, batch 64, 5-epoch head warm-up at
+lr 1e-3 from task 1 on, 10% of train held out for best-model selection, RandomResizedCrop 224 + horizontal flip,
+ImageNet mean/std (`normalize: in1k`, as the backbone was trained), fp32.
+
+## 1. Environment
+
+The same `ouroboros` conda env as pretraining (see [PRETRAINING.md](PRETRAINING.md), step 1). Nothing extra.
+
+The backbone is a **private** Hugging Face repo, so log in once on the machine:
+
+```
+hf auth login
+```
+
+## 2. Data
+
+The ten `data/*_subset` folders (built with the scripts in `data/*_dataset_prep/`) and the list files over them:
+
+```
+python data/multidomain_prep/build_lists.py --root data --check-images
+```
+
+This writes `data/train.txt`, `test.txt`, `classes.txt`, `domains.json` (default `--domains` = all ten, in task
+order). See [data/multidomain_prep/README.md](data/multidomain_prep/README.md).
+
+The configs point to `"data_path": "C:/Users/yiann/Documents/Ouroboros/data"`. If the repo lives elsewhere, change
+`data_path` in the four configs (absolute path, forward slashes, no spaces).
+
+## 3. Run
+
+From the **repo root** (results go to `./results/`):
+
+```
+python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/finetuning.json
+python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_v2_l1.json
+python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_oracle_l1.json
+python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/joint_v3.json
+```
+
+One at a time (they would share the GPU's compute). Each prints per epoch `time=`, validation loss/accuracy and lr,
+and after every task the test accuracy on all tasks seen so far.
+
+Estimated time (fp32, assuming ~500 img/s training on the 5070 Ti; check the first epoch's `time=`):
+
+| Run | ~Time |
+|---|---|
+| finetuning | 1.2 h |
+| lwf_v2_l1 | 1.5 h |
+| lwf_oracle_l1 | 2.4 h |
+| joint_v3 | 5.9 h (task t trains on t+1 domains) |
+
+## 4. Output
+
+`results/vit_small_inat500/multidomain10/<config name>/10/`:
+
+- `stdout-*.txt` -- the full log; at the end the `TAw Acc` / `TAg Acc` / `TAw Forg` / `TAg Forg` matrices
+- `acc_taw-<t>.txt`, `acc_tag-<t>.txt`, `forg_*-<t>.txt` -- 10x10 matrices (row = after task t, column = task)
+- `models/task2.ckpt`, `task4.ckpt`, `task7.ckpt`, `task9.ckpt` -- kept checkpoints (`"checkpoint_count": 4`)
+- `oracle_progress/` (lwf_oracle), `joint_progress/` (joint) -- image lists needed to resume
+- `figures/` -- last-layer weight/bias plots after the last task
+
+## 5. If a run stops
+
+Checkpoints are kept after tasks 2, 4, 7 and 9 only. Resume from the task after the last kept checkpoint, e.g.
+after a crash during task 6 (last kept: task 4):
+
+```
+python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_oracle_l1.json --start-at-task 5
+```
+
+Valid resume points: `--start-at-task 3`, `5` or `8`. Tasks after the checkpoint are re-trained from scratch;
+metrics up to the checkpoint are loaded from the `*-<t>.txt` files.
+
+## Notes
+
+- GTSRB's `Keep_right` flipped horizontally looks like a keep-left sign (no such class in the subset): mild label
+  noise from the flip augmentation, same for every run.
+- `joint_v3` and `lwf_oracle` keep only image paths in memory, not images.
+- Review of the benchmark and the SimpleCIL baselines: [REVIEW_2026-12-17_multidomain10_simplecil.md](REVIEW_2026-12-17_multidomain10_simplecil.md),
+  `results/analysis/simplecil_multidomain10/REPORT.md`.
