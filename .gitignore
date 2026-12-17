@@ -69,6 +69,13 @@ results/analysis/*
 results/analysis/interclass_distance/*
 !results/analysis/interclass_distance/REPORT.md
 !results/analysis/interclass_distance/*.png
+!results/analysis/interclass_distance_inat500
+results/analysis/interclass_distance_inat500/*
+!results/analysis/interclass_distance_inat500/REPORT.md
+!results/analysis/interclass_distance_inat500/*.png
+!results/analysis/interclass_distance_comparison
+results/analysis/interclass_distance_comparison/*
+!results/analysis/interclass_distance_comparison/REPORT.md
 docs/*
 src/networks/pretrained_weights/*
 src/approach/__pycache__/*
