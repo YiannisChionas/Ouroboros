@@ -67,16 +67,15 @@ def main():
         lines.append(f"| {names[i]} | {in_domain_a[i]:.3f} | {in_domain_b[i]:.3f} | {rank_a[i]} | {rank_b[i]} |")
 
     lines += [
-        "\n## Between-domain distance matrices, side by side\n",
-        f"### {args.a_name}\n",
+        "\n## Full domain x domain matrix, both backbones in one cell\n",
+        f"Each cell: `{args.a_name} / {args.b_name}`. Diagonal = in-domain spread "
+        "(same numbers as the table above).\n",
         "| | " + " | ".join(names) + " |",
         "|---|" + "---|" * n,
     ]
     for i, d in enumerate(names):
-        lines.append(f"| {d} | " + " | ".join(f"{dom_a[i, j]:.2f}" for j in range(n)) + " |")
-    lines += [f"\n### {args.b_name}\n", "| | " + " | ".join(names) + " |", "|---|" + "---|" * n]
-    for i, d in enumerate(names):
-        lines.append(f"| {d} | " + " | ".join(f"{dom_b[i, j]:.2f}" for j in range(n)) + " |")
+        row = " | ".join(f"{dom_a[i, j]:.2f} / {dom_b[i, j]:.2f}" for j in range(n))
+        lines.append(f"| {d} | " + row + " |")
 
     report = "\n".join(lines) + "\n"
     with open(os.path.join(args.out, "REPORT.md"), "w") as f:
