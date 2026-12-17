@@ -65,11 +65,11 @@ images (to fix problem 1 while keeping fish-species-specific classes)
 was considered and rejected in favor of the simpler single-source fix,
 since problem 2 would have remained regardless.
 
-## Open points (review 2026-12-17)
+## Open points (review 2026-12-17, round 2) -- status, suggested fix
 
-1. **`Fish` overlaps other classes.** Shark, Eel and Puffer are fish too, so the `Fish` class has no clean boundary
-   with three other classes (label ambiguity, not just a hard class). Options: drop it for another marine class,
-   or keep it and expect confusion with those three.
-2. **Duplicates not checked.** The source is web-scraped; "no known near-duplication issue" is untested. Exact
-   duplicates (file hash of the 500 selected images per class, and across classes) and near duplicates (perceptual
-   hash) would settle it.
+| # | Point | Status | Suggested fix |
+|---|---|---|---|
+| 1 | **Two-source version: near-duplicates** (augmented `crowww` images across the per-image split). | Fixed (single source) | Done. |
+| 2 | **Two-source version: style shortcut** (Lobster/Crab from another source). | Fixed (single source) | Done. |
+| 3 | **`Fish` overlaps other classes.** Shark, Eel and Puffer are fish too, so `Fish` has no clean boundary with three other classes: label ambiguity, not just a hard class. | Open | Replace `Fish` with another of the source's 20 categories that is disjoint from the other nine and has 500+ images, or keep it and report per-class confusion with Shark/Eel/Puffer. |
+| 4 | **Duplicates not checked.** The source is web-scraped; "no known near-duplication issue" is untested. | Open | (a) Exact: MD5 of the source bytes of every selected image, flag any hash seen twice (within a class across train/test, and across classes). (b) Near: perceptual hash (`imagehash.phash`, Hamming distance <= 6) on the 224px outputs, same comparisons. Drop or re-split duplicate groups before sampling 400/100, as for PlantDisease. |

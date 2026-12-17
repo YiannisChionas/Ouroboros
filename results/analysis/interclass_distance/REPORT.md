@@ -59,20 +59,13 @@ Rows/cols in task order; diagonal = in-domain spread (same numbers as above).
 - `class_distance_heatmap.png` -- all 100x100 class prototypes, full detail.
 - `class_distance_matrix.npy`, `domain_distance_matrix.npy`, `domain_names.json` -- raw arrays.
 
-## Review notes (2026-12-17)
+## Review notes (2026-12-17, round 2) -- every point, status, suggested fix
 
-- **Normalization bug -- fixed.** This report used to hardcode ImageNet mean/std for every
-  backbone; `vit_small_patch16_224.augreg_in1k`'s actual `pretrained_cfg` expects mean=std=
-  (0.5, 0.5, 0.5), not ImageNet stats, so the original numbers above came from off-distribution
-  inputs. `src/analyze_interclass_distance.py` now resolves each model's own mean/std via
-  `timm.data.resolve_data_config(model=...)` instead. The numbers above are from the corrected
-  run.
-- **In-domain distance is not a difficulty measure (still open).** Prototypes are means of
-  L2-normalized features, and all classes of a domain share a large common direction, so
-  in-domain distances shrink towards 0 regardless of real separability. GalaxyZoo2 (~0.02) and
-  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes
-  cannot be separated"; the scale is also not comparable across domains. A per-domain k-NN /
-  linear-probe accuracy on the frozen features (train -> test) would measure task difficulty
-  directly; not done here.
-- **Test split (still open).** Prototypes are computed on `test.txt`. Fine for a descriptive
-  report; if these numbers are used to choose a task order, recompute on `train.txt`.
+| # | Point | Status | Suggested fix |
+|---|---|---|---|
+| 1 | **Normalization.** The script hardcoded ImageNet mean/std; `augreg_in1k` expects (0.5, 0.5, 0.5), so the ImageNet backbone saw off-distribution inputs. | Fixed in `f0e27be` | Done: mean/std from `timm.data.resolve_data_config(model=...)`; reports re-run. |
+| 2 | **Backbone label is hardcoded.** `src/analyze_interclass_distance.py` (docstring and line 175) writes "ImageNet-pretrained" for any `--model`, so every re-run mislabels the iNat-500 backbone (the hand fix of `7e87331` was overwritten by the `f0e27be` re-run). | Open (header corrected by hand again below; will regress on re-run) | Add `--backbone-desc` (free text written into the header), or derive it from the model: `.augreg_in1k` / `.in1k` -> "ImageNet-1k pretrained", `.inat500` -> "pretrained from scratch on iNat-500". |
+| 3 | **Comparison text overstates agreement.** `src/compare_interclass_distance.py` (line 56) always writes that high correlation shows "the finding is about the data". That holds for the in-domain ranking (Pearson 0.869 / Spearman 0.842), not for between-domain distance (0.371 / 0.291). | Open | Make the sentence conditional per column (e.g. "agree" if Spearman >= 0.7, "do not agree" otherwise) and state that "closest domain" and any task order derived from between-domain distance are backbone-dependent. |
+| 4 | **Between-domain values sit in a narrow 0.7-1.0 band** in both backbones, so the "closest / farthest domain" columns rank small differences. | Open | Report a bootstrap interval over images per class (resample, recompute prototypes) and mark a "closest domain" only when its interval does not overlap the next one. |
+| 5 | **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features; all classes of a domain share a large common direction, so in-domain distances shrink towards 0 regardless of separability (GalaxyZoo2 ~0.02, ChestXray14 ~0.01 = "one cluster to this backbone", not "inseparable"), and the scale is not comparable across domains. | Open | (a) Per-domain k-NN (k=20, cosine) and linear-probe accuracy on frozen features, train -> test, 10-way within the domain: measures task difficulty directly. (b) At minimum, subtract the domain mean feature before computing in-domain prototype distances. |
+| 6 | **Prototypes use `test.txt`.** Fine for a descriptive report, but any design choice (task order, domain swap) taken from these numbers would be tuned on the test set. | Open | Add `--split {train,test}` (default `train`) and re-run; keep test only for the final description. |

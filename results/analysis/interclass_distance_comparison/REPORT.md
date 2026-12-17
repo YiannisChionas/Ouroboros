@@ -43,22 +43,14 @@ Each cell: `ImageNet / iNat500`. Diagonal = in-domain spread (same numbers as th
 | GTSRB_subset | 1.07 / 0.91 | 0.74 / 0.76 | 0.94 / 0.85 | 0.92 / 0.83 | 0.91 / 0.91 | 0.90 / 0.85 | 0.94 / 0.86 | 1.07 / 0.97 | 0.25 / 0.28 | 0.79 / 0.84 |
 | Buildings_subset | 1.04 / 1.02 | 0.82 / 0.90 | 0.94 / 0.92 | 0.93 / 0.84 | 0.70 / 0.80 | 0.96 / 0.93 | 0.90 / 0.92 | 0.96 / 0.97 | 0.79 / 0.84 | 0.31 / 0.28 |
 
-## Review notes (2026-12-17)
+## Review notes (2026-12-17, round 2) -- every point, status, suggested fix
 
-- **Normalization bug -- fixed.** The ImageNet column used to come from a normalization bug
-  (ImageNet mean/std fed to `augreg_in1k`, which actually expects 0.5/0.5/0.5 -- see
-  `interclass_distance/REPORT.md`). The correlations and ranks above are from the corrected
-  re-run; the Hub config for the iNat500 model was also fixed (it had the same wrong
-  mean/std, from a different cause -- see `interclass_distance_inat500/REPORT.md`).
-- **Only the in-domain ranking agrees across backbones (still true after the fix).** Pearson
-  0.869 / Spearman 0.842 for in-domain spread, vs. 0.371 / 0.291 for between-domain distance
-  (even weaker than before the fix). Most between-domain values also sit in a narrow 0.7-1.0
-  band, so "closest domain" and any task order derived from it are not robust -- that
-  conclusion holds, if anything more strongly, after the fix.
-- **In-domain distance is not a difficulty measure (still open).** Prototypes are means of
-  L2-normalized features, and all classes of a domain share a large common direction, so
-  in-domain distances shrink towards 0 regardless of real separability; the scale is also not
-  comparable across domains. A per-domain k-NN / linear-probe accuracy on the frozen features
-  would measure task difficulty directly; not done here.
-- **Test split (still open).** Prototypes are computed on `test.txt`; recompute on `train.txt`
-  if these numbers are used to choose a task order.
+| # | Point | Status | Suggested fix |
+|---|---|---|---|
+| 1 | **Normalization.** The script hardcoded ImageNet mean/std; `augreg_in1k` expects (0.5, 0.5, 0.5), so the ImageNet backbone saw off-distribution inputs. | Fixed in `f0e27be` | Done: mean/std from `timm.data.resolve_data_config(model=...)`; reports re-run. |
+| 2 | **Hub `config.json` of `vit_small_patch16_224.inat500`** carried the default `augreg_in21k_ft_in1k` cfg (mean/std 0.5, wrong tag, 1000 classes) while training used ImageNet mean/std. | Fixed in `f0e27be` | Done: corrected `config.json` pushed; `resolve_data_config` verified. |
+| 3 | **Backbone label is hardcoded.** `src/analyze_interclass_distance.py` (docstring and line 175) writes "ImageNet-pretrained" for any `--model`, so every re-run mislabels the iNat-500 backbone (the hand fix of `7e87331` was overwritten by the `f0e27be` re-run). | Open (header corrected by hand again below; will regress on re-run) | Add `--backbone-desc` (free text written into the header), or derive it from the model: `.augreg_in1k` / `.in1k` -> "ImageNet-1k pretrained", `.inat500` -> "pretrained from scratch on iNat-500". |
+| 4 | **Comparison text overstates agreement.** `src/compare_interclass_distance.py` (line 56) always writes that high correlation shows "the finding is about the data". That holds for the in-domain ranking (Pearson 0.869 / Spearman 0.842), not for between-domain distance (0.371 / 0.291). | Open | Make the sentence conditional per column (e.g. "agree" if Spearman >= 0.7, "do not agree" otherwise) and state that "closest domain" and any task order derived from between-domain distance are backbone-dependent. |
+| 5 | **Between-domain values sit in a narrow 0.7-1.0 band** in both backbones, so the "closest / farthest domain" columns rank small differences. | Open | Report a bootstrap interval over images per class (resample, recompute prototypes) and mark a "closest domain" only when its interval does not overlap the next one. |
+| 6 | **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features; all classes of a domain share a large common direction, so in-domain distances shrink towards 0 regardless of separability (GalaxyZoo2 ~0.02, ChestXray14 ~0.01 = "one cluster to this backbone", not "inseparable"), and the scale is not comparable across domains. | Open | (a) Per-domain k-NN (k=20, cosine) and linear-probe accuracy on frozen features, train -> test, 10-way within the domain: measures task difficulty directly. (b) At minimum, subtract the domain mean feature before computing in-domain prototype distances. |
+| 7 | **Prototypes use `test.txt`.** Fine for a descriptive report, but any design choice (task order, domain swap) taken from these numbers would be tuned on the test set. | Open | Add `--split {train,test}` (default `train`) and re-run; keep test only for the final description. |
