@@ -41,15 +41,15 @@ import timm
 import torch
 import torch.nn.functional as F
 from PIL import Image
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegressionCV
 from sklearn.neighbors import KNeighborsClassifier
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
 KNN_K = 20
+PROBE_CS = [0.1, 1.0, 10.0, 100.0, 1000.0]  # linear-probe C grid (includes the old default 1), 5-fold CV on train
 BOOTSTRAP_B = 200
 BOOTSTRAP_SEED = 0
-AGREE_THRESHOLD = 0.7  # bootstrap CI: "closest domain" is confident only if CIs don't overlap
 
 
 class ListDataset(Dataset):
@@ -156,10 +156,14 @@ def domain_difficulty(train_feats, train_labels, test_feats, test_labels, domain
         knn = KNeighborsClassifier(n_neighbors=KNN_K, metric="cosine").fit(Xtr, ytr)
         knn_acc = knn.score(Xte, yte)
 
-        probe = LogisticRegression(max_iter=2000).fit(Xtr, ytr)
+        # C chosen by CV on train instead of the fixed default C=1: on unit-norm features a fixed
+        # C can over- or under-regularize depending on how close a domain's classes sit. The grid
+        # contains 1, so CV can always fall back to the old setting.
+        probe = LogisticRegressionCV(Cs=PROBE_CS, cv=5, max_iter=5000).fit(Xtr, ytr)
         probe_acc = probe.score(Xte, yte)
+        probe_c = float(np.ravel(probe.C_)[0])  # C_ is an array in older sklearn, a scalar in newer  # C_ is an array in older sklearn, a scalar in newer
 
-        results[d["domain"]] = {"knn_acc": knn_acc, "probe_acc": probe_acc}
+        results[d["domain"]] = {"knn_acc": knn_acc, "probe_acc": probe_acc, "probe_c": probe_c}
     return results
 
 
@@ -270,14 +274,14 @@ def main():
              "## Within-domain difficulty: k-NN and linear probe (the actual difficulty measure)\n",
              f"10-way classification within each domain's own classes, frozen features, fit on "
              f"train / evaluated on test. k-NN: k={KNN_K}, cosine distance. Linear probe: "
-             f"logistic regression. This replaces in-domain prototype distance as the number to "
+             f"logistic regression, C from {PROBE_CS} by 5-fold CV on train. This replaces in-domain prototype distance as the number to "
              f"trust for \"how hard is this domain\" -- see the note below on why that one isn't "
              f"a difficulty measure.\n",
-             "| Domain | k-NN acc | Linear-probe acc | In-domain prototype distance (spread, not difficulty) |",
-             "|---|---|---|---|"]
+             "| Domain | k-NN acc | Linear-probe acc | Probe C | In-domain prototype distance (spread, not difficulty) |",
+             "|---|---|---|---|---|"]
     for d in sorted(domain_names, key=lambda d: difficulty[d]["probe_acc"]):
         lines.append(
-            f"| {d} | {difficulty[d]['knn_acc']:.3f} | {difficulty[d]['probe_acc']:.3f} | "
+            f"| {d} | {difficulty[d]['knn_acc']:.3f} | {difficulty[d]['probe_acc']:.3f} | {difficulty[d]['probe_c']:g} | "
             f"{in_domain_spread[d]:.3f} |"
         )
 
