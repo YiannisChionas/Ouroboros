@@ -128,6 +128,13 @@ def train(args):
     if not (0 <= start_task < stop_task <= total_tasks):
         raise ValueError(f"Invalid range: start={start_task}, stop={stop_task}, total={total_tasks}")
 
+    # checkpoint_count > 0: within one invocation, also save the model checkpoint, metrics and approach state after
+    # `checkpoint_count` evenly spaced tasks (task ceil(k*T/n)-1, k = 1..n; T=10, n=4 -> tasks 2, 4, 7, 9) and keep
+    # all of them. Default 0: unchanged behaviour (save once after the loop, keep only the latest checkpoint).
+    n_ckpt = args['checkpoint_count']
+    ckpt_tasks = {-(-k * total_tasks // n_ckpt) - 1 for k in range(1, n_ckpt + 1)} if n_ckpt > 0 else set()
+    keep_ckpts = n_ckpt > 0
+
     start_epoch = args['start_epoch']
     stop_epoch  = args['stop_epoch'] if args['stop_epoch'] != 0 else args['nepochs']
     is_last_epoch_job = (stop_epoch == args['nepochs'])
@@ -171,10 +178,14 @@ def train(args):
             _eval_task(task=task, approach=appr, test_loader=test_loader, logger=logger, metrics=metrics)
             if args['task_calibration_analysis']:
                 task_calibration(appr, test_loader, task, total_tasks, logger.exp_path)
+            if task in ckpt_tasks and task != stop_task - 1:  # the last task is saved after the loop
+                _save_metrics(task=task, results_path=args['results_path'], logger=logger, metrics=metrics,
+                              classes_per_task=classes_per_task, network=net, keep_old=keep_ckpts)
+                appr.save_progress(logger.exp_path, task)
 
     if is_last_epoch_job:
         _save_metrics(task=task, results_path=args['results_path'], logger=logger, metrics=metrics,
-                      classes_per_task=classes_per_task, network=net)
+                      classes_per_task=classes_per_task, network=net, keep_old=keep_ckpts)
         if task == total_tasks - 1 and args['last_layer_analysis']:
             heads_dist = net.heads_dist if isinstance(net, (LLL_Net_Distilled, LLL_Net_Hydra, LLL_Net_Hydra_v2, LLL_Net_Hydra_v3)) else None
             figs = last_layer_analysis(net.heads, heads_dist, task, classes_per_task, y_lim=True)
@@ -275,7 +286,7 @@ def _eval_task(task, approach, test_loader, logger, metrics):
         logger.log_scalar(task=task, iter=eval_task, name='forg_taw', group='test', value=float(100.0 * forg_taw[task, eval_task]))
         logger.log_scalar(task=task, iter=eval_task, name='forg_tag', group='test', value=float(100.0 * forg_tag[task, eval_task]))
 
-def _save_metrics(task, results_path, logger, metrics, classes_per_task, network):
+def _save_metrics(task, results_path, logger, metrics, classes_per_task, network, keep_old=False):
     print('Save at ' + os.path.join(results_path, logger.exp_path))
     acc_taw  = metrics['acc_taw']
     acc_tag  = metrics['acc_tag']
@@ -304,7 +315,7 @@ def _save_metrics(task, results_path, logger, metrics, classes_per_task, network
                       ("forg_taw", forg_taw), ("forg_tag", forg_tag)]:
         np.savetxt(os.path.join(logger.exp_path, f"{name}-{task}.txt"), arr, fmt='%.6f', delimiter='\t')
 
-    logger.save_model(network.state_dict(), task=task)
+    logger.save_model(network.state_dict(), task=task, keep_old=keep_old)
 
 # ------------------------------------------------------------------
 # Defaults & print
@@ -355,6 +366,7 @@ def _set_defaults(args: dict) -> None:
     args.setdefault('eval_on_train', False)
     args.setdefault('last_layer_analysis', False)
     args.setdefault('task_calibration_analysis', False)
+    args.setdefault('checkpoint_count', 0)  # >0: keep n evenly spaced task checkpoints per run, see train()
     args.setdefault('approach_args', {})
     args.setdefault('exemplars_args', {})
 

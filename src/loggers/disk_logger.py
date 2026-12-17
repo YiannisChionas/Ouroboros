@@ -53,13 +53,16 @@ class Logger(ExperimentLogger):
         figure.savefig(os.path.join(self.exp_path, 'figures',
                                     '{}_{}-{}.pdf'.format(name, iter, curtime.strftime("%Y-%m-%d-%H-%M-%S"))))
 
-    def save_model(self, state_dict, task):
-        """Save task{task}.ckpt and keep only it: older task checkpoints are removed (disk quota).
-        Written to a temp file first, so a crash mid-save never leaves us without a valid checkpoint."""
+    def save_model(self, state_dict, task, keep_old=False):
+        """Save task{task}.ckpt and keep only it: older task checkpoints are removed (disk quota), unless keep_old
+        (trainer checkpoint_count > 0). Written to a temp file first, so a crash mid-save never leaves us without a
+        valid checkpoint."""
         models_dir = os.path.join(self.exp_path, "models")
         path = os.path.join(models_dir, "task{}.ckpt".format(task))
         torch.save(state_dict, path + ".tmp")
         os.replace(path + ".tmp", path)
+        if keep_old:
+            return
         for fname in os.listdir(models_dir):
             m = re.fullmatch(r"task(\d+)\.ckpt", fname)
             if m and int(m.group(1)) < task:
