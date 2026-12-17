@@ -59,3 +59,25 @@ appeared to double-count some classes (e.g. it reported ~4000 train
 images for `Apple_scab` where the zip actually has 2016), likely from
 a duplicate path elsewhere in the dataset's file listing. The counts
 quoted above come from the zip itself and are the real ones.
+
+## Known issue (to verify): train/test may share source leaves
+
+The source page describes the dataset as "recreated using offline augmentation from the original dataset" and
+then "divided into 80/20 ratio of training and validation set". If the augmentation came before the split,
+rotated / flipped copies of the same PlantVillage leaf sit in both `train/` and `valid/`, so the 100 test images
+per class here are not independent of the 400 train images (same problem as ChestXray14 patients and GTSRB
+tracks). Point 1 above assumes the opposite order; nothing in the source confirms it.
+
+Check: PlantVillage file names start with a UUID of the source photo
+(`<uuid>___<tag>_<n>_<aug>.jpg`, kept by the build script). The subset is clean if no UUID appears in both splits:
+
+```
+cd data/PlantDisease_subset
+for c in train/*; do c=${c#train/}
+  comm -12 <(ls train/$c | cut -c1-36 | sort -u) <(ls test/$c | cut -c1-36 | sort -u) | wc -l | sed "s|^|$c |"
+done
+```
+
+If any count is above 0: rebuild by pooling `train/` + `valid/` per class, grouping by UUID, and splitting
+UUIDs ~80/20 (seed 0) before sampling 400 / 100, as for ChestXray14 and GTSRB. The original PlantVillage
+(un-augmented, https://github.com/spMohanty/PlantVillage-Dataset) avoids the issue altogether.
