@@ -64,3 +64,12 @@ patching either individually. A perceptual-hash dedup of `crowww`'s
 images (to fix problem 1 while keeping fish-species-specific classes)
 was considered and rejected in favor of the simpler single-source fix,
 since problem 2 would have remained regardless.
+
+## Open points (review 2026-12-17)
+
+1. **`Fish` overlaps other classes.** Shark, Eel and Puffer are fish too, so the `Fish` class has no clean boundary
+   with three other classes (label ambiguity, not just a hard class). Options: drop it for another marine class,
+   or keep it and expect confusion with those three.
+2. **Duplicates not checked.** The source is web-scraped; "no known near-duplication issue" is untested. Exact
+   duplicates (file hash of the 500 selected images per class, and across classes) and near duplicates (perceptual
+   hash) would settle it.

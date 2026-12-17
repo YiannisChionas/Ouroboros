@@ -58,3 +58,17 @@ Rows/cols in task order; diagonal = in-domain spread (same numbers as above).
 - `domain_distance_heatmap.png` -- the 10x10 domain matrix above, as a heatmap.
 - `class_distance_heatmap.png` -- all 100x100 class prototypes, full detail.
 - `class_distance_matrix.npy`, `domain_distance_matrix.npy`, `domain_names.json` -- raw arrays.
+
+## Review notes (2026-12-17) -- caveats, not yet fixed
+
+- **Wrong input normalization (bug).** `src/analyze_interclass_distance.py` hardcodes the ImageNet mean/std.
+  `vit_small_patch16_224.augreg_in1k` expects mean = std = (0.5, 0.5, 0.5) (its timm `pretrained_cfg`), so every
+  number in this report comes from off-distribution inputs. Re-run with mean/std taken from `model.pretrained_cfg`.
+- **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features, and all classes
+  of a domain share a large common direction, so in-domain distances shrink towards 0. GalaxyZoo2 (~0.01) and
+  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes cannot be
+  separated"; the scale is also not comparable across domains. A per-domain k-NN / linear-probe accuracy on the
+  frozen features (train -> test) measures task difficulty directly; at minimum, subtract the domain mean before
+  computing in-domain distances.
+- **Test split.** Prototypes are computed on `test.txt`. Fine for a descriptive report; if these numbers are used to
+  choose the task order, recompute them on `train.txt`.

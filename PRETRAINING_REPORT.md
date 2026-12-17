@@ -102,3 +102,12 @@ YAML `datasets:` frontmatter field. A free-text description under that exact key
 one containing a colon) breaks YAML parsing (`"datasets.0" must be a string`). Fixed by
 naming the key `"Pretraining data"` instead, which goes through the plain Markdown-bullet
 path.
+
+## Open check (review 2026-12-17)
+
+`timm.create_model('vit_small_patch16_224')` carries the default `augreg_in21k_ft_in1k` `pretrained_cfg`, whose
+mean/std are (0.5, 0.5, 0.5), while this run trained with the ImageNet mean/std (`IMAGENET_DEFAULT_MEAN/STD`).
+If the pushed `config.json` of `YiannisChionas/vit_small_patch16_224.inat500` kept 0.5, anything that resolves the
+data config from the model (`timm.data.resolve_data_config`, `create_transform` from `pretrained_cfg`) normalizes
+wrongly. Check `config.json` on the Hub; if needed, set `pretrained_cfg['mean'/'std']` to the ImageNet values and
+push again.

@@ -1,6 +1,6 @@
 # Inter-class distance report
 
-Backbone: `hf-hub:YiannisChionas/vit_small_patch16_224.inat500` (frozen, ImageNet-pretrained, not domain-specific). Distance: cosine distance between L2-normalized class-prototype (mean test-image feature) pairs, in [0, 2] -- 0 = identical direction, 1 = orthogonal, 2 = opposite.
+Backbone: `hf-hub:YiannisChionas/vit_small_patch16_224.inat500` (frozen, pretrained from scratch on iNat-500, not domain-specific). Distance: cosine distance between L2-normalized class-prototype (mean test-image feature) pairs, in [0, 2] -- 0 = identical direction, 1 = orthogonal, 2 = opposite.
 
 ## In-dataset: class spread within each domain
 
@@ -58,3 +58,17 @@ Rows/cols in task order; diagonal = in-domain spread (same numbers as above).
 - `domain_distance_heatmap.png` -- the 10x10 domain matrix above, as a heatmap.
 - `class_distance_heatmap.png` -- all 100x100 class prototypes, full detail.
 - `class_distance_matrix.npy`, `domain_distance_matrix.npy`, `domain_names.json` -- raw arrays.
+
+## Review notes (2026-12-17) -- caveats, not yet fixed
+
+- **Header fixed by hand.** The script writes "ImageNet-pretrained" for any `--model`; this backbone is the
+  iNat-500 ViT-S/16 (see `PRETRAINING_REPORT.md`). The normalization here (ImageNet mean/std) matches that
+  pretraining, so these numbers are not affected by the bug noted in `interclass_distance/REPORT.md`.
+- **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features, and all classes
+  of a domain share a large common direction, so in-domain distances shrink towards 0. GalaxyZoo2 (~0.01) and
+  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes cannot be
+  separated"; the scale is also not comparable across domains. A per-domain k-NN / linear-probe accuracy on the
+  frozen features (train -> test) measures task difficulty directly; at minimum, subtract the domain mean before
+  computing in-domain distances.
+- **Test split.** Prototypes are computed on `test.txt`. Fine for a descriptive report; if these numbers are used to
+  choose the task order, recompute them on `train.txt`.

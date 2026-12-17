@@ -42,3 +42,20 @@ Each cell: `ImageNet / iNat500`. Diagonal = in-domain spread (same numbers as th
 | PlantDisease_subset | 0.70 / 0.95 | 0.92 / 0.88 | 0.78 / 0.97 | 0.92 / 1.03 | 0.84 / 0.98 | 0.92 / 0.96 | 0.79 / 1.00 | 0.17 / 0.40 | 1.03 / 0.97 | 0.97 / 0.97 |
 | GTSRB_subset | 0.95 / 0.91 | 0.71 / 0.76 | 0.85 / 0.85 | 0.84 / 0.83 | 0.83 / 0.91 | 0.80 / 0.85 | 0.86 / 0.86 | 1.03 / 0.97 | 0.25 / 0.28 | 0.77 / 0.84 |
 | Buildings_subset | 1.02 / 1.02 | 0.77 / 0.90 | 0.89 / 0.92 | 0.90 / 0.84 | 0.71 / 0.80 | 0.89 / 0.93 | 0.84 / 0.92 | 0.97 / 0.97 | 0.77 / 0.84 | 0.29 / 0.28 |
+
+## Review notes (2026-12-17) -- caveats, not yet fixed
+
+- **The ImageNet column is affected by a normalization bug** (ImageNet mean/std fed to `augreg_in1k`, which
+  expects 0.5/0.5; see `interclass_distance/REPORT.md`). The correlations and ranks above change once it is re-run.
+- **Only the in-domain ranking agrees across backbones** (Pearson 0.895). Between-domain distances correlate at
+  0.456 / 0.372 (Pearson / Spearman), so the "finding is about the data, not one backbone" statement holds for the
+  in-domain ranking only; most between-domain values also sit in a narrow 0.7-1.0 band, so "closest domain" and any
+  task order derived from it are not robust.
+- **In-domain distance is not a difficulty measure.** Prototypes are means of L2-normalized features, and all classes
+  of a domain share a large common direction, so in-domain distances shrink towards 0. GalaxyZoo2 (~0.01) and
+  ChestXray14 (~0.01) mean "the backbone sees the whole domain as one cluster", not "the classes cannot be
+  separated"; the scale is also not comparable across domains. A per-domain k-NN / linear-probe accuracy on the
+  frozen features (train -> test) measures task difficulty directly; at minimum, subtract the domain mean before
+  computing in-domain distances.
+- **Test split.** Prototypes are computed on `test.txt`. Fine for a descriptive report; if these numbers are used to
+  choose the task order, recompute them on `train.txt`.
