@@ -69,3 +69,14 @@ themselves, not one backbone's narrow expertise, mostly drive how separable a ta
   the comparison is "our specific run" vs. "a standard public checkpoint," not a controlled
   ablation of pretraining data alone (model size, augmentation and schedule were not matched to
   an iNat500-sized ImageNet subset).
+
+## Review notes (2026-12-17)
+
+| # | Point | Suggested fix |
+|---|---|---|
+| 1 | **Fish is not the domain closest to iNat-500.** Per its dataset card, iNat-500 is 200 mammals + 100 insects + 100 plants + 100 fungi: no fish or other marine animals. Fish_subset (sharks, eels, crabs, octopus, squid, jellyfish; mostly underwater web photos) is out of iNat-500's distribution, so the -23.9 pt gap says nothing for or against specialization. The closest domain is PlantDisease (plants are in pretraining), the one domain where iNat500 wins (94.1 vs 92.5), but that win is small and near ceiling. "iNat-500's 500 classes of a single broad category (animals)" is also wrong. | Rewrite the Finding: specialization is *not tested* by this benchmark, rather than evidence against it. |
+| 2 | **`augreg_in1k` is ImageNet-1k only, not ImageNet-21k/1k.** | Scale comparison: ~1.28M images / 1000 classes (IN-1k) vs ~200k train images / 500 classes (iNat-500): ~6x the images, 2x the classes. |
+| 3 | **Noise overstated.** Each domain's test set has 1000 images (100/class x 10), not 100: at ~60% accuracy the standard error is ~1.5 pts. Gaps under ~3 pts (HEST, GalaxyZoo2, ChestXray14, Fashion, PlantDisease) are not separable; Fish, Food101, Buildings, GTSRB, RESISC45 are. | Both backbones are scored on the same images: McNemar test per domain. |
+| 4 | **Wrong supporting measure cited.** The in-domain prototype-spread agreement (Spearman 0.830) is not a difficulty measure (see the interclass reports). | Cite the k-NN / linear-probe tables instead; they agree with SimpleCIL (e.g. Fish k-NN 0.845 ImageNet vs 0.608 iNat500). Re-run the interclass reports first (CV-chosen probe C, `b31478a`). |
+| 5 | **Nondeterminism caveat unnecessary.** SimpleCIL with fixed features and test transforms is deterministic. | Drop it. |
+| 6 | **No real specialization test.** | A domain in iNat-500's distribution but not its classes: held-out mammal / insect / plant / fungus species. |
