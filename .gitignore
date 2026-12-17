@@ -76,6 +76,9 @@ results/analysis/interclass_distance_inat500/*
 !results/analysis/interclass_distance_comparison
 results/analysis/interclass_distance_comparison/*
 !results/analysis/interclass_distance_comparison/REPORT.md
+!results/analysis/simplecil_multidomain10
+results/analysis/simplecil_multidomain10/*
+!results/analysis/simplecil_multidomain10/REPORT.md
 docs/*
 src/networks/pretrained_weights/*
 src/approach/__pycache__/*
