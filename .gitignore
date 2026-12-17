@@ -63,6 +63,12 @@ data/multidomain_prep/*
 !data/multidomain_prep/README.md
 logs/*
 results/*
+!results/analysis
+results/analysis/*
+!results/analysis/interclass_distance
+results/analysis/interclass_distance/*
+!results/analysis/interclass_distance/REPORT.md
+!results/analysis/interclass_distance/*.png
 docs/*
 src/networks/pretrained_weights/*
 src/approach/__pycache__/*
