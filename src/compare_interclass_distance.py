@@ -53,9 +53,28 @@ def main():
         "|---|---|---|",
         f"| Pearson r | {pear_in:.3f} | {pear_off:.3f} |",
         f"| Spearman rho | {spear_in:.3f} | {spear_off:.3f} |",
-        "\nHigh correlation means the two backbones agree on *which* domains/pairs are more "
-        "or less separable, even if the absolute numbers differ -- i.e. the finding is about "
-        "the data, not an artifact of one backbone's blind spots.\n",
+        "",
+    ]
+    AGREE_THRESHOLD = 0.7  # Spearman rho at/above this: treat the two backbones as agreeing
+
+    def verdict(rho, label):
+        if rho >= AGREE_THRESHOLD:
+            return (
+                f"**{label}: the backbones agree** (Spearman {rho:.3f} >= {AGREE_THRESHOLD}) on "
+                "*which* domains/pairs are more or less separable, even though the absolute "
+                "numbers differ -- this finding is about the data, not one backbone's blind spots."
+            )
+        return (
+            f"**{label}: the backbones do not agree** (Spearman {rho:.3f} < {AGREE_THRESHOLD}) on "
+            "which domains/pairs rank where. Any conclusion drawn from this column (e.g. "
+            "\"closest domain\", a task order) is backbone-dependent and should not be trusted."
+        )
+
+    lines += [
+        verdict(spear_in, "In-domain spread"),
+        "",
+        verdict(spear_off, "Between-domain distance"),
+        "",
         "## In-dataset spread, side by side\n",
         f"| Domain | {args.a_name} | {args.b_name} | Rank ({args.a_name}) | Rank ({args.b_name}) |",
         "|---|---|---|---|---|",

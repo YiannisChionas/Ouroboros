@@ -4,8 +4,15 @@ resized to 224x224 with PIL BICUBIC (same method src/resize_dataset.py
 uses for iNat-500).
 
 10 marine-life classes, all from a single source:
-ismail703/marine-animals-dataset on Kaggle (Fish, Shark, Eel, Puffer,
+ismail703/marine-animals-dataset on Kaggle (Clam, Shark, Eel, Puffer,
 Octopus, Crab, Lobster, Squid, Jelly Fish, Sea Ray; 870+ images each).
+
+An earlier version of this list used "Fish" instead of "Clam" as the
+10th class, but "Fish" is a generic catch-all that overlaps the other
+9 classes -- Shark, Eel and Puffer are fish too, so it has no clean
+label boundary with them (label ambiguity, not just a hard class).
+Clam (a bivalve mollusc) is taxonomically and visually disjoint from
+all 9 other classes.
 
 An earlier version of this subset mixed two sources -- 7 fish species
 + Shrimp from crowww/a-large-scale-fish-dataset, plus Lobster/Crab from
@@ -38,7 +45,7 @@ from PIL import Image
 
 DATASET = "ismail703/marine-animals-dataset"
 CLASSES = [
-    "Fish",
+    "Clam",
     "Shark",
     "Eel",
     "Puffer",
