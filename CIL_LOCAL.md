@@ -90,3 +90,41 @@ metrics up to the checkpoint are loaded from the `*-<t>.txt` files.
 - `joint_v3` and `lwf_oracle` keep only image paths in memory, not images.
 - Review of the benchmark and the SimpleCIL baselines: [REVIEW_2026-12-17_multidomain10_simplecil.md](REVIEW_2026-12-17_multidomain10_simplecil.md),
   `results/analysis/simplecil_multidomain10/REPORT.md`.
+
+## 6. SimpleCIL on the trained backbones (after the CIL runs)
+
+Measures how good each method's final backbone is as a frozen feature extractor: approach `simplecil_v2` loads the
+backbone (`model.*`) of a run's `models/task9.ckpt`, ignores its heads, and runs SimpleCIL (cosine nearest class
+mean, prototypes from all 400 train images per class, no training). The output has the same format as the
+baseline `simplecil.json` (pretrained iNat-500 backbone before any CIL), so the five runs compare directly.
+
+| Config | Backbone from |
+|---|---|
+| `simplecil.json` (already run) | pretrained iNat-500 ViT-S, before CIL |
+| `simplecil_finetuning.json` | `results/vit_small_inat500/multidomain10/finetuning/10/models/task9.ckpt` |
+| `simplecil_lwf_v2_l1.json` | `.../lwf_v2_l1/10/models/task9.ckpt` |
+| `simplecil_lwf_oracle_l1.json` | `.../lwf_oracle_l1/10/models/task9.ckpt` |
+| `simplecil_joint_v3.json` | `.../joint_v3/10/models/task9.ckpt` (only after joint_v3 has finished) |
+
+Steps (from the repo root, same env as above):
+
+1. Check the checkpoint exists for each run, e.g.
+   `ls results/vit_small_inat500/multidomain10/lwf_oracle_l1/10/models/task9.ckpt`. If it is missing the run did
+   not finish task 9 -- do not run that config.
+2. Run each config (a few minutes each, no training; they can run one after another or one per GPU):
+   ```
+   python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_finetuning.json
+   python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_lwf_v2_l1.json
+   python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_lwf_oracle_l1.json
+   python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_joint_v3.json
+   ```
+3. Check each run: `stdout-*.txt` in `results/vit_small_inat500/multidomain10/simplecil_<run>/10/` must contain
+   `Loaded backbone (150 tensors) from results/.../<run>/10/models/task9.ckpt`, ten `Stored 10 prototypes` lines
+   and the final `TAw Acc` / `TAg Acc` matrices. `stderr-*.txt` must be empty of tracebacks.
+4. Report in `results/analysis/cil_multidomain10/REPORT.md`, new section "SimpleCIL on the final backbones": one
+   table with avg TAw / avg TAg (last row of `acc_taw-9.txt` / `acc_tag-9.txt`, averaged) for the five backbones
+   (baseline `simplecil` + four methods), and one per-domain table (TAw / TAg after task 9). Numbers only, next to
+   the CIL results of the same method already in that report.
+
+Note: the backbone sees all 10 domains during CIL, so these numbers measure features after training on the same
+domains they are evaluated on (not transfer to unseen data).
