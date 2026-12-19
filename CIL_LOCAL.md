@@ -1,16 +1,17 @@
 # Multidomain10 CIL runs on a local GPU (RTX 5070 Ti)
 
-Four runs on the 10-domain benchmark (task d = domain d, 10 classes each), starting from our iNat-500 ViT-S/16
+Five runs on the 10-domain benchmark (task d = domain d, 10 classes each), starting from our iNat-500 ViT-S/16
 (`hf-hub:YiannisChionas/vit_small_patch16_224.inat500`). Configs in `configs/vit_small_inat500/multidomain10/`:
 
 | Config | Approach | What it is |
 |---|---|---|
 | `finetuning.json` | `finetuning` | Lower bound: current task only, no protection of old tasks |
 | `lwf_v2_l1.json` | `lwf_v2` | LwF, KD on the current task's images, λ 1, T 2 |
+| `lwf_v2_l3.json` | `lwf_v2` | Same as `lwf_v2_l1` with λ 3 (added after the first four runs) |
 | `lwf_oracle_l1.json` | `lwf_oracle` | LwF with KD on the **old tasks'** images (no old labels), λ 1, T 2: upper bound for LwF's KD |
 | `joint_v3.json` | `joint_v3` | Upper bound: at task t, train on all domains 0..t together |
 
-Same recipe for all four: Adam lr 1e-4, cosine to 1e-6, 50 epochs per task, batch 64, 5-epoch head warm-up at
+Same recipe for all five: Adam lr 1e-4, cosine to 1e-6, 50 epochs per task, batch 64, 5-epoch head warm-up at
 lr 1e-3 from task 1 on, 10% of train held out for best-model selection, RandomResizedCrop 224 + horizontal flip,
 ImageNet mean/std (`normalize: in1k`, as the backbone was trained), fp32.
 
@@ -36,7 +37,7 @@ This writes `data/train.txt`, `test.txt`, `classes.txt`, `domains.json` (default
 order). See [data/multidomain_prep/README.md](data/multidomain_prep/README.md).
 
 The configs point to `"data_path": "C:/Users/yiann/Documents/Ouroboros/data"`. If the repo lives elsewhere, change
-`data_path` in the four configs (absolute path, forward slashes, no spaces).
+`data_path` in the configs (absolute path, forward slashes, no spaces).
 
 ## 3. Run
 
@@ -45,6 +46,7 @@ From the **repo root** (results go to `./results/`):
 ```
 python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/finetuning.json
 python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_v2_l1.json
+python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_v2_l3.json
 python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_oracle_l1.json
 python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/joint_v3.json
 ```
@@ -57,7 +59,8 @@ Estimated time (fp32, assuming ~500 img/s training on the 5070 Ti; check the fir
 | Run | ~Time |
 |---|---|
 | finetuning | 1.2 h |
-| lwf_v2_l1 | 1.5 h |
+| lwf_v2_l1 | 1.5 h (actual: 20.3 h with two runs sharing the CPU at num_workers 8) |
+| lwf_v2_l3 | same as lwf_v2_l1 |
 | lwf_oracle_l1 | 2.4 h |
 | joint_v3 | 5.9 h (task t trains on t+1 domains) |
 
@@ -96,13 +99,14 @@ metrics up to the checkpoint are loaded from the `*-<t>.txt` files.
 Measures how good each method's final backbone is as a frozen feature extractor: approach `simplecil_v2` loads the
 backbone (`model.*`) of a run's `models/task9.ckpt`, ignores its heads, and runs SimpleCIL (cosine nearest class
 mean, prototypes from all 400 train images per class, no training). The output has the same format as the
-baseline `simplecil.json` (pretrained iNat-500 backbone before any CIL), so the five runs compare directly.
+baseline `simplecil.json` (pretrained iNat-500 backbone before any CIL), so all runs compare directly.
 
 | Config | Backbone from |
 |---|---|
 | `simplecil.json` (already run) | pretrained iNat-500 ViT-S, before CIL |
 | `simplecil_finetuning.json` | `results/vit_small_inat500/multidomain10/finetuning/10/models/task9.ckpt` |
 | `simplecil_lwf_v2_l1.json` | `.../lwf_v2_l1/10/models/task9.ckpt` |
+| `simplecil_lwf_v2_l3.json` | `.../lwf_v2_l3/10/models/task9.ckpt` (only after lwf_v2_l3 has finished) |
 | `simplecil_lwf_oracle_l1.json` | `.../lwf_oracle_l1/10/models/task9.ckpt` |
 | `simplecil_joint_v3.json` | `.../joint_v3/10/models/task9.ckpt` (only after joint_v3 has finished) |
 
@@ -115,6 +119,7 @@ Steps (from the repo root, same env as above):
    ```
    python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_finetuning.json
    python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_lwf_v2_l1.json
+   python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_lwf_v2_l3.json
    python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_lwf_oracle_l1.json
    python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/simplecil_joint_v3.json
    ```
@@ -122,9 +127,20 @@ Steps (from the repo root, same env as above):
    `Loaded backbone (150 tensors) from results/.../<run>/10/models/task9.ckpt`, ten `Stored 10 prototypes` lines
    and the final `TAw Acc` / `TAg Acc` matrices. `stderr-*.txt` must be empty of tracebacks.
 4. Report in `results/analysis/cil_multidomain10/REPORT.md`, new section "SimpleCIL on the final backbones": one
-   table with avg TAw / avg TAg (last row of `acc_taw-9.txt` / `acc_tag-9.txt`, averaged) for the five backbones
-   (baseline `simplecil` + four methods), and one per-domain table (TAw / TAg after task 9). Numbers only, next to
+   table with avg TAw / avg TAg (last row of `acc_taw-9.txt` / `acc_tag-9.txt`, averaged) for the six backbones
+   (baseline `simplecil` + five runs), and one per-domain table (TAw / TAg after task 9). Numbers only, next to
    the CIL results of the same method already in that report.
 
 Note: the backbone sees all 10 domains during CIL, so these numbers measure features after training on the same
 domains they are evaluated on (not transfer to unseen data).
+
+## 7. λ=3 (`lwf_v2_l3`)
+
+Added after the first results (lwf_v2_l1 was barely above finetuning). Steps for the agent:
+
+1. `git pull`. Do not run it while another training run uses the same CPU (see the num_workers fix).
+2. `python src/main_incremental.py --config configs/vit_small_inat500/multidomain10/lwf_v2_l3.json`
+3. Check `stdout-*.txt` in `results/vit_small_inat500/multidomain10/lwf_v2_l3/10/` ends with the four matrices and
+   `models/task9.ckpt` exists; then run `simplecil_lwf_v2_l3.json` (section 6).
+4. In `results/analysis/cil_multidomain10/REPORT.md` add `lwf_v2_l3` as a column/row next to `lwf_v2_l1` in the
+   average and per-domain tables, and in the SimpleCIL section. Numbers only.
