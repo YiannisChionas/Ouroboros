@@ -74,8 +74,10 @@ class Logger(ExperimentLogger):
 
 class FileOutputDuplicator(object):
     def __init__(self, duplicate, fname, mode):
-        self.file = open(fname, mode)
+        self.file = open(fname, mode, encoding='utf-8')
         self.duplicate = duplicate
+        if hasattr(self.duplicate, 'reconfigure'):
+            self.duplicate.reconfigure(errors='replace')
 
     def __del__(self):
         self.file.close()

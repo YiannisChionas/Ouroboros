@@ -16,7 +16,7 @@
     "momentum": 0.0,
     "weight_decay": 0.0,
     "clipping": 10000,
-    "num_workers": 8,
+    "num_workers": 4,
     "pin_memory": true,
     "seed": 0,
     "results_path": "./results",
