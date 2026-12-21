@@ -15,7 +15,7 @@ CIL_LOCAL.md section 6/7. All start from the same backbone
 | `lwf_oracle_l1` | `lwf_oracle` | LwF with KD on the **old tasks'** images (no old labels), lambda 1, T 2 | 15.0 h |
 | `lwf_oracle_l3` | `lwf_oracle` | Same, lambda 3 | 15.8 h |
 | `lwf_oracle_l6` | `lwf_oracle` | Same, lambda 6 | 12.5 h |
-| `joint_v3` | `joint_v3` | Upper bound: at task t, train on all domains 0..t together | 4.7 h (resumed from task 8; total wall time across both runs not tracked) |
+| `joint_v3` | `joint_v3` | Upper bound: at task t, train on all domains 0..t together ~16.7 h (12.0 h for tasks 0-7, cut off during task 8, + 4.7 h resumed from task 8) |
 
 (Several of these ran two-at-a-time on separate GPUs. `num_workers: 8` on a 12-core machine oversubscribed the
 CPU when two ran at once -- see "Bugs found" below -- lowered to 4 partway through, which is part of why later
@@ -49,10 +49,37 @@ runs show shorter wall times than earlier ones of similar cost.)
 | 8 | GTSRB_subset | 96.0%/94.9% | 94.0%/89.9% | 93.4%/90.0% | 90.4%/84.4% | 94.4%/90.8% | 94.9%/90.6% | 96.6%/94.8% | 94.9%/94.2% |
 | 9 | Buildings_subset | 51.4%/23.7% | 56.8%/24.3% | 51.1%/13.1% | 52.0%/11.9% | 55.5%/28.1% | 56.0%/32.8% | 52.4%/20.5% | 56.6%/56.6% |
 
+## Accuracy right after learning each domain (TAw, diagonal of `acc_taw`)
+
+How well each domain is learned before any forgetting, next to the final average (from the raw matrices in
+`experiment_results/local_inat500_cil_challenge/<run>/results/`):
+
+| Run | HEST | Galaxy | Food | Chest | RESISC | Fashion | Fish | Plant | GTSRB | Build | avg right after | final avg |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| finetuning | 80.0 | 43.2 | 81.9 | 25.2 | 97.5 | 96.7 | 77.9 | 99.8 | 99.2 | 51.4 | 75.3 | 59.8 |
+| lwf_v2_l1 | 79.9 | 43.6 | 82.8 | 24.7 | 97.9 | 97.0 | 79.0 | 99.7 | 96.8 | 56.8 | 75.8 | 60.6 |
+| lwf_v2_l3 | 78.6 | 46.1 | 83.8 | 24.0 | 97.5 | 97.0 | 79.1 | 99.8 | 92.6 | 51.1 | 75.0 | 64.2 |
+| lwf_v2_l6 | 79.3 | 43.4 | 81.8 | 24.1 | 97.5 | 96.4 | 77.7 | 99.9 | 90.5 | 52.0 | 74.3 | 67.0 |
+| lwf_oracle_l1 | 78.6 | 44.7 | 81.8 | 28.2 | 97.3 | 96.3 | 80.4 | 99.4 | 95.9 | 55.5 | 75.8 | 73.0 |
+| lwf_oracle_l3 | 78.6 | 39.6 | 82.2 | 25.9 | 97.0 | 96.1 | 80.8 | 99.5 | 95.5 | 56.0 | 75.1 | 73.6 |
+| lwf_oracle_l6 | 80.3 | 38.3 | 78.9 | 19.1 | 94.2 | 95.0 | 80.8 | 99.2 | 96.2 | 52.4 | 73.4 | 71.7 |
+| joint_v3 | 78.9 | 46.8 | 78.2 | 21.9 | 93.7 | 94.8 | 75.3 | 98.1 | 92.7 | 56.6 | 73.7 | 74.5 |
+
+**Run-to-run noise.** Task 0 is trained identically in every run (lambda only acts from task 1 on), yet its
+test TAw ranges 78.6-80.3% across the 8 runs (nondeterministic GPU kernels, two different GPUs). All results
+are one seed: per-domain differences of 1-2 points are within noise; with 1000 test images per domain the
+binomial standard error is also ~1.5 points. Use a paired test (McNemar on the same test images) or 2-3 seeds
+before reading a trend into small gaps (e.g. lwf_oracle l1 vs l3 vs l6).
+
 ## SimpleCIL on the final backbones (CIL_LOCAL.md section 6/7)
 
 Frozen backbone from each run's `task9.ckpt` (heads discarded), SimpleCIL cosine-NCM over all 10 domains --
 measures how good each method's backbone is as a feature extractor, independent of its own trained heads.
+
+This is a **feature probe, not a CIL result**: the prototypes of every domain are computed with the final
+backbone from that domain's training images, i.e. it needs all past training data at the end (not
+exemplar-free). Compare these numbers with each other and with the pretrained baseline (whose backbone never
+changes), not with the CIL accuracies above.
 
 | Backbone | Avg TAw | Avg TAg |
 |---|---|---|
@@ -80,9 +107,13 @@ monotonically helps its own CIL accuracy (avg TAw 60.6% -> 64.2% -> 67.0%, TAg 3
 more weight on a weak (current-task-image) distillation signal is still a net positive, presumably because it
 acts as extra regularization even if it's not seeing the old tasks' real images. For `lwf_oracle`, lambda
 barely matters and isn't monotonic (avg TAw: l1 73.0%, l3 73.6%, l6 71.7%; TAg: l1 58.9%, l3 61.4%, l6 57.8%)
--- lambda 3 edges out both 1 and 6 on this run, but all three sit within a few points of each other, so this
-looks like noise around a plateau rather than a real trend; the KD signal is already on-distribution at
+-- lambda 3 edges out both 1 and 6 on this run, but all three sit within a few points of each other (one seed,
+see "Run-to-run noise" above), so this looks like noise around a plateau rather than a real trend; the KD signal is already on-distribution at
 lambda 1, so turning it up further doesn't buy much.
+
+Higher lambda also costs `lwf_v2` plasticity on the last tasks: GTSRB TAw right after learning 96.8 / 92.6 /
+90.5 and Buildings final TAg 24.3 / 13.1 / 11.9 for lambda 1 / 3 / 6 -- the average gain comes from the early
+tasks.
 
 **SimpleCIL-on-final-backbone confirms training helps the backbone, and lambda matters even less there.** Every
 method's final backbone beats the pretrained-only baseline (58.9%/57.5%) by 9-17 points, and the ranking
@@ -92,20 +123,21 @@ look at the backbone (69.0% -> 69.8% TAw) -- most of what lambda changes is how 
 forgetting, not how good the underlying features get. The oracle backbones land within 1.1 points of each
 other regardless of lambda (72.6-73.7%), consistent with the CIL-level finding above.
 
-**lwf_oracle's backbone is also better than its own trained heads.** Frozen-backbone cosine-NCM on the
-lwf_oracle backbones (71.2-72.6% TAg) beats those same runs' own trained task heads (57.8-61.4% TAg) by a wide
-margin -- the backbone retained more usable structure than the linear heads did, even though the heads were
-trained with the (stronger) oracle-style KD. `joint_v3`'s backbone (75.3% TAg) is the best of either kind, and
+**lwf_oracle's backbone probes better than its own trained heads.** Frozen-backbone cosine-NCM on the
+lwf_oracle backbones (71.2-72.6% TAg) is well above those same runs' own task heads (57.8-61.4% TAg) -- the
+backbone retains more usable structure than the heads exploit. The probe uses all domains' training images at
+the end (see above), so this shows where the loss is (heads / cross-task calibration, not features); it is not
+a CIL method that beats lwf_oracle. `joint_v3`'s backbone (75.3% TAg) is the best of either kind, and
 is also within 1.3 points of its own CIL heads (74.1% TAg) -- unsurprising since joint training never has to
 protect against forgetting in the first place.
 
-**Three domains stay hard for every approach**: GalaxyZoo2 (13-40% TAg even for the best methods),
-ChestXray14 (0-24% TAw for everything except joint_v3's 24.4%), and Buildings (12-57% TAw, generally the
-worst non-trivial domain). These are consistent with the per-domain difficulty seen in the interclass-distance
-reports (`results/analysis/interclass_distance*/REPORT.md`) and the SimpleCIL baselines
-(`results/analysis/simplecil_multidomain10/REPORT.md`) -- GalaxyZoo2 and ChestXray14 have the tightest
-in-domain class clusters (hardest to tell classes apart at all), so no amount of forgetting protection fixes a
-domain where the backbone's features barely separate the classes in the first place.
+**Three domains stay hard for every approach**: GalaxyZoo2 (final TAw 16.9-40.3%, TAg 0.0-40.1%),
+ChestXray14 (final TAw 14.6-24.6%; TAg 0.0% for every run except joint_v3's 24.4%), and Buildings (final TAw
+51.1-56.8%, TAg 11.9-56.6%). They are hard to *learn*, not only forgotten: accuracy right after learning the
+domain is 38.3-46.8% (GalaxyZoo2), 19.1-28.2% (ChestXray14) and 51.1-56.8% (Buildings) in every run, joint_v3
+included (table above). Consistent with the low k-NN / linear-probe accuracy of these domains in the
+interclass-distance reports (`results/analysis/interclass_distance*/REPORT.md`) and the SimpleCIL baselines
+(`results/analysis/simplecil_multidomain10/REPORT.md`).
 
 ## Bugs found and fixed while running these
 
@@ -127,3 +159,17 @@ domain where the backbone's features barely separate the classes in the first pl
   5070 Ti, actually targeting the already-busy 5060 Ti (`torch.cuda.get_device_name` orders the 5070 Ti as
   index 0 and the 5060 Ti as index 1, opposite to `nvidia-smi`'s PCI-bus order) -- caught before it allocated
   GPU memory and restarted with the correct index.
+- **DataLoader workers restarted every epoch (throughput ~10x below estimate).** An epoch of 3,600 train
+  images took 44-80 s and validating just 400 images 26-34 s. On Windows workers are started with `spawn`
+  (each re-imports torch), and the framework's loaders started them anew for every train/validation pass.
+  Fixed with trainer option `persistent_workers` (default off, so HPC runs are unchanged; on in the
+  multidomain10 CIL configs): each task gets copies of its train/validation loaders whose workers live for the
+  whole task and stop after it. `joint_v3` builds its own loaders and does not use it.
+- **Validation leaks for HEST (open).** Validation is a random 10% of the training images, but HEST's test split
+  is by whole slide (WSI): best validation accuracy 99.2-99.8% vs test right after training 78.6-80.0%, so the
+  best-epoch choice is made on images from training slides. Same risk for ChestXray14 (patient split) and GTSRB
+  (track split; e.g. lwf_oracle_l1 validation 99.2% vs test 95.9%). Needs a group-level validation split;
+  GTSRB's track ids are not in its file names (`<idx>.jpg`), so that domain needs its subset rebuilt first.
+- **Best epoch is early on the hard domains.** By validation loss the kept model comes from epoch 2-11 for
+  GalaxyZoo2, ChestXray14 and Buildings (finetuning and lwf_oracle_l1), so most of their 50 epochs are not
+  used.

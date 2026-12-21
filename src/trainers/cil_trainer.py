@@ -171,7 +171,8 @@ def train(args):
                   validation_loader=validation_loader,
                   start_epoch=start_epoch,
                   stop_epoch=stop_epoch,
-                  gpu_ids=list(range(n_gpus)) if multi_gpu else None)
+                  gpu_ids=list(range(n_gpus)) if multi_gpu else None,
+                  persistent_workers=args['persistent_workers'])
 
         # Eval + save metrics only when all epochs for this task are done
         if is_last_epoch_job:
@@ -237,8 +238,20 @@ def _load_metrics_matrix(T, prefix, path, start_t):
 # Per-task loop
 # ------------------------------------------------------------------
 
+def _task_loader(loader, persistent):
+    """persistent: copy of the loader whose worker processes live for the whole task (started once, not once per
+    epoch -- with spawn, i.e. Windows/macOS, every start re-imports torch in each worker). The copy is dropped after
+    the task, which stops its workers."""
+    if not persistent or loader.num_workers == 0:
+        return loader
+    return torch.utils.data.DataLoader(loader.dataset, batch_size=loader.batch_size,
+                                       shuffle=isinstance(loader.sampler, torch.utils.data.RandomSampler),
+                                       num_workers=loader.num_workers, pin_memory=loader.pin_memory,
+                                       drop_last=loader.drop_last, persistent_workers=True)
+
+
 def _run_task(task, classes_per_task, network, device, approach, train_loader, validation_loader,
-              start_epoch=0, stop_epoch=0, gpu_ids=None):
+              start_epoch=0, stop_epoch=0, gpu_ids=None, persistent_workers=False):
     _, ncla = classes_per_task[task]
 
     print('*' * 108)
@@ -253,7 +266,8 @@ def _run_task(task, classes_per_task, network, device, approach, train_loader, v
     if gpu_ids is not None:
         network.model = torch.nn.DataParallel(network.model, device_ids=gpu_ids)
 
-    approach.train(task, train_loader[task], validation_loader[task],
+    approach.train(task, _task_loader(train_loader[task], persistent_workers),
+                   _task_loader(validation_loader[task], persistent_workers),
                    start_epoch=start_epoch, stop_epoch=stop_epoch)
 
     # Unwrap — external checkpoints are always saved on the unwrapped model
@@ -336,6 +350,7 @@ def _set_defaults(args: dict) -> None:
     args.setdefault('dataset', 'cifar100')
     args.setdefault('num_workers', 2)
     args.setdefault('pin_memory', False)
+    args.setdefault('persistent_workers', False)  # True: train/val workers started once per task, not per epoch
     args.setdefault('batch_size', 64)
     args.setdefault('increment', 10)
     args.setdefault('classes_first_task', None)

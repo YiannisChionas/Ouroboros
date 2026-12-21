@@ -15,6 +15,10 @@ Same recipe for all five: Adam lr 1e-4, cosine to 1e-6, 50 epochs per task, batc
 lr 1e-3 from task 1 on, 10% of train held out for best-model selection, RandomResizedCrop 224 + horizontal flip,
 ImageNet mean/std (`normalize: in1k`, as the backbone was trained), fp32.
 
+`"persistent_workers": true` (added 2026-12-21): train/validation DataLoader workers start once per task instead of
+once per epoch -- on Windows each start re-imports torch in every worker, which dominated the first runs' epoch
+times. Not used by `joint_v3`, which builds its own loaders.
+
 ## 1. Environment
 
 The same `ouroboros` conda env as pretraining (see [PRETRAINING.md](PRETRAINING.md), step 1). Nothing extra.
