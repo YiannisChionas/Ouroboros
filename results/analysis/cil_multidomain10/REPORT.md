@@ -165,11 +165,12 @@ interclass-distance reports (`results/analysis/interclass_distance*/REPORT.md`) 
   Fixed with trainer option `persistent_workers` (default off, so HPC runs are unchanged; on in the
   multidomain10 CIL configs): each task gets copies of its train/validation loaders whose workers live for the
   whole task and stop after it. `joint_v3` builds its own loaders and does not use it.
-- **Validation leaks for HEST (open).** Validation is a random 10% of the training images, but HEST's test split
+- **Validation leaks for HEST (known limitation, left as is -- decision 2026-12-21).** Validation is a random 10% of the training images, but HEST's test split
   is by whole slide (WSI): best validation accuracy 99.2-99.8% vs test right after training 78.6-80.0%, so the
   best-epoch choice is made on images from training slides. Same risk for ChestXray14 (patient split) and GTSRB
   (track split; e.g. lwf_oracle_l1 validation 99.2% vs test 95.9%). Needs a group-level validation split;
   GTSRB's track ids are not in its file names (`<idx>.jpg`), so that domain needs its subset rebuilt first.
+  Not fixed: it only affects which epoch is kept, and all runs would need re-running.
 - **Best epoch is early on the hard domains.** By validation loss the kept model comes from epoch 2-11 for
   GalaxyZoo2, ChestXray14 and Buildings (finetuning and lwf_oracle_l1), so most of their 50 epochs are not
   used.
