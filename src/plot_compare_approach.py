@@ -117,13 +117,15 @@ def plot_multi(
     save_dir: Optional[Path],
     show: bool,
     task_names: Optional[List[str]] = None,
+    family_order: Optional[List[str]] = None,
 ):
     """
     results: method_name -> metric_name -> list[float]; families: method_name -> family (color)
     """
     xlabel = "After learning task" if task_names else "After learning task #"
 
-    fam_order = list(dict.fromkeys(families.values()))
+    fam_order = list(family_order or [])
+    fam_order += [f for f in dict.fromkeys(families.values()) if f not in fam_order]
     if len(fam_order) > len(COLORS):
         raise ValueError(f"{len(fam_order)} families > {len(COLORS)} colors: group runs with Name|Family")
     seen: Dict[str, int] = {}
@@ -199,6 +201,8 @@ def main():
         required=True,
         help='Name[|Family]=/path/to/log_or_run_dir (3 or more); runs of one family share a color',
     )
+    ap.add_argument("--family_order", nargs="+", default=None,
+                    help="color slot order of the families (keeps colors fixed across charts with different runs)")
     ap.add_argument("--task_names", nargs="+", default=None, help="x tick labels, one per task (e.g. the domains)")
     ap.add_argument("--title", default="Dataset", help='Title prefix e.g. "SVHN - ViT"')
     ap.add_argument("--save_dir", default=None, help="Optional directory to save PNGs")
@@ -252,6 +256,7 @@ def main():
         save_dir=save_dir,
         show=(not args.no_show),
         task_names=args.task_names,
+        family_order=args.family_order,
     )
 
 

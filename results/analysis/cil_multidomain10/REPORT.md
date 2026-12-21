@@ -196,3 +196,14 @@ python src/plot_compare_approach.py --no_show --title "multidomain10 SimpleCIL o
   --run "lwf_oracle λ1|lwf_oracle=$E/simplecil_lwf_oracle_l1" --run "lwf_oracle λ3|lwf_oracle=$E/simplecil_lwf_oracle_l3" --run "lwf_oracle λ6|lwf_oracle=$E/simplecil_lwf_oracle_l6" \
   --run "joint_v3=$E/simplecil_joint_v3" --run "pretrained (no CIL)=$E/simplecil"
 ```
+
+`figures/lwf_l3_vs_simplecil/`: lwf_v2 λ3, lwf_oracle λ3 and SimpleCIL on the pretrained backbone (`--family_order`
+keeps each method's color from the charts above):
+
+```
+python src/plot_compare_approach.py --no_show --title "multidomain10: LwF vs LwF-oracle (λ3) vs SimpleCIL" \
+  --save_dir $O/lwf_l3_vs_simplecil --task_names $TN \
+  --family_order finetuning lwf_v2 lwf_oracle joint_v3 "pretrained (no CIL)" \
+  --run "lwf_v2 λ3|lwf_v2=$E/lwf_v2_l3" --run "lwf_oracle λ3|lwf_oracle=$E/lwf_oracle_l3" \
+  --run "SimpleCIL (pretrained)|pretrained (no CIL)=$E/simplecil"
+```
