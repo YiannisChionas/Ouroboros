@@ -1,0 +1,706 @@
+************************************************************************************************************
+Task  0  [epochs 0-50]
+************************************************************************************************************
+[params] total:21,669,514  trainable:21,669,514  tensors:152  trainable_tensors:152
+| Epoch   1, time= 83.4s | Train: skip eval | Valid: time= 52.9s loss=0.128, TAw acc= 96.0% | * lr=1.0e-04
+| Epoch   2, time= 67.6s | Train: skip eval | Valid: time= 64.7s loss=0.319, TAw acc= 91.0% | lr=1.0e-04
+| Epoch   3, time= 81.8s | Train: skip eval | Valid: time= 63.5s loss=0.082, TAw acc= 96.5% | * lr=9.9e-05
+| Epoch   4, time= 80.8s | Train: skip eval | Valid: time= 65.0s loss=0.087, TAw acc= 97.2% | lr=9.8e-05
+| Epoch   5, time= 82.1s | Train: skip eval | Valid: time= 64.3s loss=0.098, TAw acc= 95.8% | lr=9.8e-05
+| Epoch   6, time= 81.5s | Train: skip eval | Valid: time= 63.9s loss=0.114, TAw acc= 96.0% | lr=9.7e-05
+| Epoch   7, time= 80.1s | Train: skip eval | Valid: time= 64.5s loss=0.062, TAw acc= 98.8% | * lr=9.5e-05
+| Epoch   8, time= 82.0s | Train: skip eval | Valid: time= 63.5s loss=0.081, TAw acc= 96.8% | lr=9.4e-05
+| Epoch   9, time= 78.7s | Train: skip eval | Valid: time= 53.1s loss=0.043, TAw acc= 98.0% | * lr=9.2e-05
+| Epoch  10, time= 81.0s | Train: skip eval | Valid: time= 64.8s loss=0.062, TAw acc= 97.5% | lr=9.1e-05
+| Epoch  11, time= 80.3s | Train: skip eval | Valid: time= 63.3s loss=0.086, TAw acc= 97.0% | lr=8.9e-05
+| Epoch  12, time= 81.3s | Train: skip eval | Valid: time= 64.7s loss=0.049, TAw acc= 97.5% | lr=8.7e-05
+| Epoch  13, time= 81.5s | Train: skip eval | Valid: time= 62.7s loss=0.058, TAw acc= 97.0% | lr=8.4e-05
+| Epoch  14, time= 80.8s | Train: skip eval | Valid: time= 64.5s loss=0.040, TAw acc= 98.5% | * lr=8.2e-05
+| Epoch  15, time= 80.5s | Train: skip eval | Valid: time= 65.1s loss=0.043, TAw acc= 99.2% | lr=8.0e-05
+| Epoch  16, time= 81.3s | Train: skip eval | Valid: time= 63.5s loss=0.030, TAw acc= 99.2% | * lr=7.7e-05
+| Epoch  17, time= 80.7s | Train: skip eval | Valid: time= 65.0s loss=0.015, TAw acc= 99.8% | * lr=7.4e-05
+| Epoch  18, time= 81.0s | Train: skip eval | Valid: time= 63.5s loss=0.023, TAw acc= 99.8% | lr=7.2e-05
+| Epoch  19, time= 81.4s | Train: skip eval | Valid: time= 64.4s loss=0.040, TAw acc= 98.2% | lr=6.9e-05
+| Epoch  20, time= 82.1s | Train: skip eval | Valid: time= 63.1s loss=0.051, TAw acc= 97.8% | lr=6.6e-05
+| Epoch  21, time= 81.2s | Train: skip eval | Valid: time= 64.1s loss=0.030, TAw acc= 98.2% | lr=6.3e-05
+| Epoch  22, time= 80.8s | Train: skip eval | Valid: time= 64.4s loss=0.020, TAw acc= 99.2% | lr=6.0e-05
+| Epoch  23, time= 81.7s | Train: skip eval | Valid: time= 65.3s loss=0.041, TAw acc= 98.2% | lr=5.7e-05
+| Epoch  24, time= 80.7s | Train: skip eval | Valid: time= 64.6s loss=0.053, TAw acc= 98.5% | lr=5.4e-05
+| Epoch  25, time= 81.4s | Train: skip eval | Valid: time= 64.5s loss=0.033, TAw acc= 98.5% | lr=5.1e-05
+| Epoch  26, time= 79.6s | Train: skip eval | Valid: time= 65.0s loss=0.044, TAw acc= 98.8% | lr=4.7e-05
+| Epoch  27, time= 81.3s | Train: skip eval | Valid: time= 63.3s loss=0.071, TAw acc= 98.2% | lr=4.4e-05
+| Epoch  28, time= 80.3s | Train: skip eval | Valid: time= 63.8s loss=0.028, TAw acc= 99.2% | lr=4.1e-05
+| Epoch  29, time= 81.5s | Train: skip eval | Valid: time= 64.7s loss=0.027, TAw acc= 98.5% | lr=3.8e-05
+| Epoch  30, time= 81.3s | Train: skip eval | Valid: time= 63.7s loss=0.042, TAw acc= 98.5% | lr=3.5e-05
+| Epoch  31, time= 81.3s | Train: skip eval | Valid: time= 64.5s loss=0.036, TAw acc= 98.0% | lr=3.2e-05
+| Epoch  32, time= 80.3s | Train: skip eval | Valid: time= 64.3s loss=0.021, TAw acc= 98.8% | lr=2.9e-05
+| Epoch  33, time= 80.1s | Train: skip eval | Valid: time= 63.9s loss=0.031, TAw acc= 98.8% | lr=2.7e-05
+| Epoch  34, time= 80.1s | Train: skip eval | Valid: time= 63.7s loss=0.019, TAw acc= 99.0% | lr=2.4e-05
+| Epoch  35, time= 80.5s | Train: skip eval | Valid: time= 64.3s loss=0.025, TAw acc= 99.2% | lr=2.1e-05
+| Epoch  36, time= 79.7s | Train: skip eval | Valid: time= 64.7s loss=0.038, TAw acc= 98.5% | lr=1.9e-05
+| Epoch  37, time= 81.4s | Train: skip eval | Valid: time= 62.6s loss=0.030, TAw acc= 98.5% | lr=1.7e-05
+| Epoch  38, time= 80.8s | Train: skip eval | Valid: time= 63.2s loss=0.018, TAw acc= 99.0% | lr=1.4e-05
+| Epoch  39, time= 78.2s | Train: skip eval | Valid: time= 64.1s loss=0.022, TAw acc= 98.8% | lr=1.2e-05
+| Epoch  40, time= 82.7s | Train: skip eval | Valid: time= 62.9s loss=0.027, TAw acc= 98.8% | lr=1.0e-05
+| Epoch  41, time= 81.3s | Train: skip eval | Valid: time= 63.7s loss=0.024, TAw acc= 98.8% | lr=8.7e-06
+| Epoch  42, time= 81.9s | Train: skip eval | Valid: time= 61.7s loss=0.026, TAw acc= 99.0% | lr=7.1e-06
+| Epoch  43, time= 81.0s | Train: skip eval | Valid: time= 63.0s loss=0.021, TAw acc= 98.8% | lr=5.7e-06
+| Epoch  44, time= 80.9s | Train: skip eval | Valid: time= 63.4s loss=0.016, TAw acc= 99.0% | lr=4.5e-06
+| Epoch  45, time= 82.0s | Train: skip eval | Valid: time= 62.8s loss=0.020, TAw acc= 99.0% | lr=3.4e-06
+| Epoch  46, time= 81.2s | Train: skip eval | Valid: time= 62.3s loss=0.019, TAw acc= 99.0% | lr=2.6e-06
+| Epoch  47, time= 79.3s | Train: skip eval | Valid: time= 63.7s loss=0.018, TAw acc= 99.0% | lr=1.9e-06
+| Epoch  48, time= 82.3s | Train: skip eval | Valid: time= 63.3s loss=0.021, TAw acc= 99.0% | lr=1.4e-06
+| Epoch  49, time= 81.1s | Train: skip eval | Valid: time= 63.9s loss=0.020, TAw acc= 98.8% | lr=1.1e-06
+| Epoch  50, time= 81.9s | Train: skip eval | Valid: time= 65.3s loss=0.020, TAw acc= 98.8% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=1.267 | TAw acc= 80.0%, forg=  0.0% | TAg acc= 80.0%, forg=  0.0% <<<
+************************************************************************************************************
+Task  1  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 80.3s/ 73.7s | Train: loss=2.119, TAw acc= 24.7% |
+| Warm-up Epoch   2, time= 81.8s/ 72.2s | Train: loss=2.033, TAw acc= 26.5% |
+| Warm-up Epoch   3, time= 82.2s/ 72.3s | Train: loss=1.978, TAw acc= 28.6% |
+| Warm-up Epoch   4, time= 80.8s/ 72.0s | Train: loss=1.942, TAw acc= 28.5% |
+| Warm-up Epoch   5, time= 80.9s/ 72.7s | Train: loss=1.925, TAw acc= 30.0% |
+[params] total:21,673,364  trainable:21,673,364  tensors:154  trainable_tensors:154
+| Epoch   1, time= 81.6s | Train: skip eval | Valid: time= 63.1s loss=1.689, TAw acc= 38.5% | * lr=1.0e-04
+| Epoch   2, time= 79.7s | Train: skip eval | Valid: time= 63.3s loss=1.699, TAw acc= 35.2% | lr=1.0e-04
+| Epoch   3, time= 80.9s | Train: skip eval | Valid: time= 64.9s loss=1.540, TAw acc= 42.2% | * lr=9.9e-05
+| Epoch   4, time= 80.6s | Train: skip eval | Valid: time= 63.7s loss=1.574, TAw acc= 40.8% | lr=9.8e-05
+| Epoch   5, time= 80.3s | Train: skip eval | Valid: time= 64.1s loss=1.486, TAw acc= 43.5% | * lr=9.8e-05
+| Epoch   6, time= 80.7s | Train: skip eval | Valid: time= 64.7s loss=1.501, TAw acc= 44.8% | lr=9.7e-05
+| Epoch   7, time= 80.5s | Train: skip eval | Valid: time= 63.9s loss=1.549, TAw acc= 42.5% | lr=9.5e-05
+| Epoch   8, time= 80.5s | Train: skip eval | Valid: time= 64.5s loss=1.489, TAw acc= 46.5% | lr=9.4e-05
+| Epoch   9, time= 80.3s | Train: skip eval | Valid: time= 65.2s loss=1.528, TAw acc= 45.5% | lr=9.2e-05
+| Epoch  10, time= 81.4s | Train: skip eval | Valid: time= 63.3s loss=1.586, TAw acc= 41.8% | lr=9.1e-05
+| Epoch  11, time= 80.6s | Train: skip eval | Valid: time= 62.8s loss=1.645, TAw acc= 43.2% | lr=8.9e-05
+| Epoch  12, time= 78.0s | Train: skip eval | Valid: time= 63.9s loss=1.652, TAw acc= 44.0% | lr=8.7e-05
+| Epoch  13, time= 81.7s | Train: skip eval | Valid: time= 62.7s loss=1.591, TAw acc= 45.0% | lr=8.4e-05
+| Epoch  14, time= 82.0s | Train: skip eval | Valid: time= 61.3s loss=1.664, TAw acc= 45.5% | lr=8.2e-05
+| Epoch  15, time= 81.7s | Train: skip eval | Valid: time= 63.0s loss=1.700, TAw acc= 42.0% | lr=8.0e-05
+| Epoch  16, time= 79.5s | Train: skip eval | Valid: time= 63.3s loss=1.712, TAw acc= 43.8% | lr=7.7e-05
+| Epoch  17, time= 81.9s | Train: skip eval | Valid: time= 62.9s loss=1.772, TAw acc= 43.0% | lr=7.4e-05
+| Epoch  18, time= 81.8s | Train: skip eval | Valid: time= 62.4s loss=1.985, TAw acc= 39.2% | lr=7.2e-05
+| Epoch  19, time= 80.6s | Train: skip eval | Valid: time= 62.3s loss=1.945, TAw acc= 41.8% | lr=6.9e-05
+| Epoch  20, time= 80.3s | Train: skip eval | Valid: time= 63.1s loss=1.902, TAw acc= 40.8% | lr=6.6e-05
+| Epoch  21, time= 81.9s | Train: skip eval | Valid: time= 63.9s loss=2.037, TAw acc= 40.2% | lr=6.3e-05
+| Epoch  22, time= 82.3s | Train: skip eval | Valid: time= 63.3s loss=1.994, TAw acc= 43.2% | lr=6.0e-05
+| Epoch  23, time= 80.6s | Train: skip eval | Valid: time= 64.0s loss=2.001, TAw acc= 41.5% | lr=5.7e-05
+| Epoch  24, time= 81.3s | Train: skip eval | Valid: time= 64.3s loss=2.126, TAw acc= 39.8% | lr=5.4e-05
+| Epoch  25, time= 82.0s | Train: skip eval | Valid: time= 63.6s loss=2.143, TAw acc= 41.5% | lr=5.1e-05
+| Epoch  26, time= 79.8s | Train: skip eval | Valid: time= 63.4s loss=2.218, TAw acc= 46.2% | lr=4.7e-05
+| Epoch  27, time= 81.9s | Train: skip eval | Valid: time= 63.3s loss=2.148, TAw acc= 44.8% | lr=4.4e-05
+| Epoch  28, time= 80.5s | Train: skip eval | Valid: time= 64.3s loss=2.169, TAw acc= 41.8% | lr=4.1e-05
+| Epoch  29, time= 79.5s | Train: skip eval | Valid: time= 64.7s loss=2.207, TAw acc= 44.2% | lr=3.8e-05
+| Epoch  30, time= 81.5s | Train: skip eval | Valid: time= 64.7s loss=2.309, TAw acc= 42.5% | lr=3.5e-05
+| Epoch  31, time= 81.5s | Train: skip eval | Valid: time= 64.7s loss=2.263, TAw acc= 43.5% | lr=3.2e-05
+| Epoch  32, time= 81.3s | Train: skip eval | Valid: time= 63.2s loss=2.322, TAw acc= 42.5% | lr=2.9e-05
+| Epoch  33, time= 80.5s | Train: skip eval | Valid: time= 63.1s loss=2.365, TAw acc= 42.8% | lr=2.7e-05
+| Epoch  34, time= 81.1s | Train: skip eval | Valid: time= 64.3s loss=2.312, TAw acc= 44.0% | lr=2.4e-05
+| Epoch  35, time= 82.1s | Train: skip eval | Valid: time= 63.3s loss=2.342, TAw acc= 44.2% | lr=2.1e-05
+| Epoch  36, time= 82.3s | Train: skip eval | Valid: time= 62.9s loss=2.355, TAw acc= 47.0% | lr=1.9e-05
+| Epoch  37, time= 81.2s | Train: skip eval | Valid: time= 63.3s loss=2.365, TAw acc= 45.5% | lr=1.7e-05
+| Epoch  38, time= 81.9s | Train: skip eval | Valid: time= 62.9s loss=2.375, TAw acc= 44.5% | lr=1.4e-05
+| Epoch  39, time= 81.9s | Train: skip eval | Valid: time= 62.8s loss=2.378, TAw acc= 44.5% | lr=1.2e-05
+| Epoch  40, time= 81.0s | Train: skip eval | Valid: time= 63.2s loss=2.402, TAw acc= 44.5% | lr=1.0e-05
+| Epoch  41, time= 81.3s | Train: skip eval | Valid: time= 63.5s loss=2.388, TAw acc= 45.2% | lr=8.7e-06
+| Epoch  42, time= 82.3s | Train: skip eval | Valid: time= 63.3s loss=2.395, TAw acc= 45.0% | lr=7.1e-06
+| Epoch  43, time= 80.5s | Train: skip eval | Valid: time= 62.5s loss=2.358, TAw acc= 45.8% | lr=5.7e-06
+| Epoch  44, time= 80.6s | Train: skip eval | Valid: time= 64.4s loss=2.366, TAw acc= 44.8% | lr=4.5e-06
+| Epoch  45, time= 82.0s | Train: skip eval | Valid: time= 65.2s loss=2.346, TAw acc= 43.8% | lr=3.4e-06
+| Epoch  46, time= 82.5s | Train: skip eval | Valid: time= 65.0s loss=2.348, TAw acc= 43.8% | lr=2.6e-06
+| Epoch  47, time= 81.7s | Train: skip eval | Valid: time= 64.3s loss=2.360, TAw acc= 45.0% | lr=1.9e-06
+| Epoch  48, time= 80.5s | Train: skip eval | Valid: time= 63.7s loss=2.362, TAw acc= 45.2% | lr=1.4e-06
+| Epoch  49, time= 79.9s | Train: skip eval | Valid: time= 63.3s loss=2.358, TAw acc= 45.2% | lr=1.1e-06
+| Epoch  50, time= 80.1s | Train: skip eval | Valid: time= 65.1s loss=2.361, TAw acc= 45.0% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=1.137 | TAw acc= 75.0%, forg=  5.0% | TAg acc= 74.9%, forg=  5.1% <<<
+>>> Test on task  1 : loss=1.559 | TAw acc= 43.2%, forg=  0.0% | TAg acc= 31.8%, forg=  0.0% <<<
+************************************************************************************************************
+Task  2  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 79.5s/ 73.6s | Train: loss=1.468, TAw acc= 51.9% |
+| Warm-up Epoch   2, time= 79.8s/ 74.6s | Train: loss=1.269, TAw acc= 59.8% |
+| Warm-up Epoch   3, time= 80.6s/ 72.4s | Train: loss=1.172, TAw acc= 61.8% |
+| Warm-up Epoch   4, time= 81.6s/ 72.3s | Train: loss=1.116, TAw acc= 64.2% |
+| Warm-up Epoch   5, time= 80.5s/ 72.4s | Train: loss=1.068, TAw acc= 65.5% |
+[params] total:21,677,214  trainable:21,677,214  tensors:156  trainable_tensors:156
+| Epoch   1, time= 79.2s | Train: skip eval | Valid: time= 63.5s loss=0.743, TAw acc= 77.0% | * lr=1.0e-04
+| Epoch   2, time= 81.9s | Train: skip eval | Valid: time= 63.1s loss=0.695, TAw acc= 78.0% | * lr=1.0e-04
+| Epoch   3, time= 81.6s | Train: skip eval | Valid: time= 62.7s loss=0.614, TAw acc= 79.8% | * lr=9.9e-05
+| Epoch   4, time= 80.7s | Train: skip eval | Valid: time= 62.6s loss=0.647, TAw acc= 81.0% | lr=9.8e-05
+| Epoch   5, time= 80.9s | Train: skip eval | Valid: time= 63.9s loss=0.534, TAw acc= 83.2% | * lr=9.8e-05
+| Epoch   6, time= 82.3s | Train: skip eval | Valid: time= 64.5s loss=0.573, TAw acc= 83.0% | lr=9.7e-05
+| Epoch   7, time= 82.1s | Train: skip eval | Valid: time= 64.2s loss=0.531, TAw acc= 84.2% | * lr=9.5e-05
+| Epoch   8, time= 80.1s | Train: skip eval | Valid: time= 64.1s loss=0.567, TAw acc= 84.5% | lr=9.4e-05
+| Epoch   9, time= 81.1s | Train: skip eval | Valid: time= 63.3s loss=0.589, TAw acc= 83.5% | lr=9.2e-05
+| Epoch  10, time= 80.5s | Train: skip eval | Valid: time= 64.5s loss=0.588, TAw acc= 83.8% | lr=9.1e-05
+| Epoch  11, time= 80.9s | Train: skip eval | Valid: time= 64.7s loss=0.604, TAw acc= 82.5% | lr=8.9e-05
+| Epoch  12, time= 80.9s | Train: skip eval | Valid: time= 64.1s loss=0.613, TAw acc= 82.5% | lr=8.7e-05
+| Epoch  13, time= 80.2s | Train: skip eval | Valid: time= 63.2s loss=0.558, TAw acc= 84.0% | lr=8.4e-05
+| Epoch  14, time= 79.9s | Train: skip eval | Valid: time= 64.9s loss=0.591, TAw acc= 84.2% | lr=8.2e-05
+| Epoch  15, time= 79.9s | Train: skip eval | Valid: time= 64.9s loss=0.610, TAw acc= 84.5% | lr=8.0e-05
+| Epoch  16, time= 80.9s | Train: skip eval | Valid: time= 63.5s loss=0.621, TAw acc= 83.8% | lr=7.7e-05
+| Epoch  17, time= 80.6s | Train: skip eval | Valid: time= 63.2s loss=0.594, TAw acc= 84.8% | lr=7.4e-05
+| Epoch  18, time= 79.7s | Train: skip eval | Valid: time= 65.4s loss=0.569, TAw acc= 83.8% | lr=7.2e-05
+| Epoch  19, time= 80.4s | Train: skip eval | Valid: time= 64.5s loss=0.572, TAw acc= 85.0% | lr=6.9e-05
+| Epoch  20, time= 81.6s | Train: skip eval | Valid: time= 62.5s loss=0.577, TAw acc= 83.2% | lr=6.6e-05
+| Epoch  21, time= 81.9s | Train: skip eval | Valid: time= 61.7s loss=0.578, TAw acc= 82.2% | lr=6.3e-05
+| Epoch  22, time= 81.5s | Train: skip eval | Valid: time= 62.5s loss=0.602, TAw acc= 84.2% | lr=6.0e-05
+| Epoch  23, time= 80.2s | Train: skip eval | Valid: time= 63.4s loss=0.558, TAw acc= 84.8% | lr=5.7e-05
+| Epoch  24, time= 80.7s | Train: skip eval | Valid: time= 65.1s loss=0.612, TAw acc= 83.8% | lr=5.4e-05
+| Epoch  25, time= 81.9s | Train: skip eval | Valid: time= 64.4s loss=0.675, TAw acc= 82.8% | lr=5.1e-05
+| Epoch  26, time= 80.9s | Train: skip eval | Valid: time= 64.9s loss=0.602, TAw acc= 84.5% | lr=4.7e-05
+| Epoch  27, time= 81.6s | Train: skip eval | Valid: time= 65.2s loss=0.587, TAw acc= 83.8% | lr=4.4e-05
+| Epoch  28, time= 81.9s | Train: skip eval | Valid: time= 63.3s loss=0.579, TAw acc= 85.5% | lr=4.1e-05
+| Epoch  29, time= 80.7s | Train: skip eval | Valid: time= 63.6s loss=0.567, TAw acc= 85.5% | lr=3.8e-05
+| Epoch  30, time= 81.9s | Train: skip eval | Valid: time= 63.5s loss=0.585, TAw acc= 85.8% | lr=3.5e-05
+| Epoch  31, time= 81.4s | Train: skip eval | Valid: time= 62.2s loss=0.583, TAw acc= 84.0% | lr=3.2e-05
+| Epoch  32, time= 81.7s | Train: skip eval | Valid: time= 62.5s loss=0.581, TAw acc= 84.8% | lr=2.9e-05
+| Epoch  33, time= 80.1s | Train: skip eval | Valid: time= 63.3s loss=0.600, TAw acc= 84.5% | lr=2.7e-05
+| Epoch  34, time= 82.3s | Train: skip eval | Valid: time= 63.1s loss=0.599, TAw acc= 85.5% | lr=2.4e-05
+| Epoch  35, time= 82.2s | Train: skip eval | Valid: time= 62.5s loss=0.570, TAw acc= 85.2% | lr=2.1e-05
+| Epoch  36, time= 81.1s | Train: skip eval | Valid: time= 62.5s loss=0.576, TAw acc= 85.5% | lr=1.9e-05
+| Epoch  37, time= 82.3s | Train: skip eval | Valid: time= 63.7s loss=0.577, TAw acc= 85.2% | lr=1.7e-05
+| Epoch  38, time= 82.1s | Train: skip eval | Valid: time= 63.4s loss=0.564, TAw acc= 85.2% | lr=1.4e-05
+| Epoch  39, time= 81.7s | Train: skip eval | Valid: time= 62.7s loss=0.561, TAw acc= 85.8% | lr=1.2e-05
+| Epoch  40, time= 81.4s | Train: skip eval | Valid: time= 65.1s loss=0.575, TAw acc= 85.5% | lr=1.0e-05
+| Epoch  41, time= 80.4s | Train: skip eval | Valid: time= 64.3s loss=0.560, TAw acc= 85.5% | lr=8.7e-06
+| Epoch  42, time= 81.3s | Train: skip eval | Valid: time= 63.1s loss=0.566, TAw acc= 85.0% | lr=7.1e-06
+| Epoch  43, time= 79.5s | Train: skip eval | Valid: time= 61.7s loss=0.564, TAw acc= 84.8% | lr=5.7e-06
+| Epoch  44, time= 78.1s | Train: skip eval | Valid: time= 63.7s loss=0.566, TAw acc= 85.0% | lr=4.5e-06
+| Epoch  45, time= 80.3s | Train: skip eval | Valid: time= 64.5s loss=0.569, TAw acc= 85.0% | lr=3.4e-06
+| Epoch  46, time= 80.5s | Train: skip eval | Valid: time= 61.9s loss=0.569, TAw acc= 84.8% | lr=2.6e-06
+| Epoch  47, time= 80.1s | Train: skip eval | Valid: time= 64.9s loss=0.567, TAw acc= 84.8% | lr=1.9e-06
+| Epoch  48, time= 80.7s | Train: skip eval | Valid: time= 64.5s loss=0.567, TAw acc= 84.8% | lr=1.4e-06
+| Epoch  49, time= 80.7s | Train: skip eval | Valid: time= 63.3s loss=0.563, TAw acc= 84.8% | lr=1.1e-06
+| Epoch  50, time= 80.3s | Train: skip eval | Valid: time= 62.3s loss=0.562, TAw acc= 84.8% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=1.343 | TAw acc= 73.3%, forg=  6.7% | TAg acc= 69.9%, forg= 10.1% <<<
+>>> Test on task  1 : loss=1.931 | TAw acc= 33.8%, forg=  9.4% | TAg acc= 24.1%, forg=  7.7% <<<
+>>> Test on task  2 : loss=0.605 | TAw acc= 81.9%, forg=  0.0% | TAg acc= 81.5%, forg=  0.0% <<<
+Save at ./results\./results\vit_small_inat500/multidomain10/finetuning/10
+************************************************************************************************************
+Task  3  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 80.6s/ 70.7s | Train: loss=2.249, TAw acc= 16.9% |
+| Warm-up Epoch   2, time= 81.4s/ 72.2s | Train: loss=2.210, TAw acc= 17.5% |
+| Warm-up Epoch   3, time= 80.4s/ 73.8s | Train: loss=2.207, TAw acc= 18.8% |
+| Warm-up Epoch   4, time= 79.6s/ 73.0s | Train: loss=2.194, TAw acc= 19.3% |
+| Warm-up Epoch   5, time= 79.8s/ 73.3s | Train: loss=2.169, TAw acc= 22.0% |
+[params] total:21,681,064  trainable:21,681,064  tensors:158  trainable_tensors:158
+| Epoch   1, time= 80.3s | Train: skip eval | Valid: time= 63.7s loss=2.250, TAw acc= 21.0% | * lr=1.0e-04
+| Epoch   2, time= 80.1s | Train: skip eval | Valid: time= 64.5s loss=2.202, TAw acc= 19.0% | * lr=1.0e-04
+| Epoch   3, time= 79.7s | Train: skip eval | Valid: time= 65.3s loss=2.175, TAw acc= 19.8% | * lr=9.9e-05
+| Epoch   4, time= 81.2s | Train: skip eval | Valid: time= 62.9s loss=2.147, TAw acc= 24.2% | * lr=9.8e-05
+| Epoch   5, time= 81.7s | Train: skip eval | Valid: time= 63.1s loss=2.115, TAw acc= 24.2% | * lr=9.8e-05
+| Epoch   6, time= 81.0s | Train: skip eval | Valid: time= 63.5s loss=2.098, TAw acc= 25.5% | * lr=9.7e-05
+| Epoch   7, time= 80.7s | Train: skip eval | Valid: time= 62.9s loss=2.215, TAw acc= 22.5% | lr=9.5e-05
+| Epoch   8, time= 82.1s | Train: skip eval | Valid: time= 62.3s loss=2.188, TAw acc= 23.2% | lr=9.4e-05
+| Epoch   9, time= 81.5s | Train: skip eval | Valid: time= 62.5s loss=2.094, TAw acc= 24.2% | * lr=9.2e-05
+| Epoch  10, time= 80.6s | Train: skip eval | Valid: time= 63.2s loss=2.168, TAw acc= 26.2% | lr=9.1e-05
+| Epoch  11, time= 80.5s | Train: skip eval | Valid: time= 62.5s loss=2.073, TAw acc= 29.5% | * lr=8.9e-05
+| Epoch  12, time= 81.3s | Train: skip eval | Valid: time= 63.7s loss=2.123, TAw acc= 27.0% | lr=8.7e-05
+| Epoch  13, time= 82.4s | Train: skip eval | Valid: time= 63.0s loss=2.270, TAw acc= 22.8% | lr=8.4e-05
+| Epoch  14, time= 82.1s | Train: skip eval | Valid: time= 62.9s loss=2.156, TAw acc= 23.2% | lr=8.2e-05
+| Epoch  15, time= 81.3s | Train: skip eval | Valid: time= 63.1s loss=2.234, TAw acc= 26.8% | lr=8.0e-05
+| Epoch  16, time= 80.3s | Train: skip eval | Valid: time= 64.1s loss=2.276, TAw acc= 24.2% | lr=7.7e-05
+| Epoch  17, time= 81.6s | Train: skip eval | Valid: time= 64.5s loss=2.223, TAw acc= 24.2% | lr=7.4e-05
+| Epoch  18, time= 81.7s | Train: skip eval | Valid: time= 64.3s loss=2.317, TAw acc= 26.2% | lr=7.2e-05
+| Epoch  19, time= 81.2s | Train: skip eval | Valid: time= 64.3s loss=2.468, TAw acc= 24.0% | lr=6.9e-05
+| Epoch  20, time= 79.7s | Train: skip eval | Valid: time= 64.6s loss=2.545, TAw acc= 21.5% | lr=6.6e-05
+| Epoch  21, time= 80.9s | Train: skip eval | Valid: time= 63.7s loss=2.383, TAw acc= 26.5% | lr=6.3e-05
+| Epoch  22, time= 81.1s | Train: skip eval | Valid: time= 64.5s loss=2.430, TAw acc= 24.2% | lr=6.0e-05
+| Epoch  23, time= 80.9s | Train: skip eval | Valid: time= 64.6s loss=2.461, TAw acc= 25.8% | lr=5.7e-05
+| Epoch  24, time= 82.8s | Train: skip eval | Valid: time= 63.3s loss=2.570, TAw acc= 25.0% | lr=5.4e-05
+| Epoch  25, time= 80.0s | Train: skip eval | Valid: time= 64.2s loss=2.593, TAw acc= 22.0% | lr=5.1e-05
+| Epoch  26, time= 81.9s | Train: skip eval | Valid: time= 64.3s loss=2.543, TAw acc= 27.5% | lr=4.7e-05
+| Epoch  27, time= 81.1s | Train: skip eval | Valid: time= 63.1s loss=2.585, TAw acc= 25.0% | lr=4.4e-05
+| Epoch  28, time= 81.1s | Train: skip eval | Valid: time= 63.3s loss=2.637, TAw acc= 25.8% | lr=4.1e-05
+| Epoch  29, time= 82.3s | Train: skip eval | Valid: time= 62.7s loss=2.663, TAw acc= 25.2% | lr=3.8e-05
+| Epoch  30, time= 81.3s | Train: skip eval | Valid: time= 62.7s loss=2.707, TAw acc= 24.8% | lr=3.5e-05
+| Epoch  31, time= 80.1s | Train: skip eval | Valid: time= 63.3s loss=2.775, TAw acc= 24.2% | lr=3.2e-05
+| Epoch  32, time= 82.5s | Train: skip eval | Valid: time= 63.4s loss=2.823, TAw acc= 24.8% | lr=2.9e-05
+| Epoch  33, time= 82.0s | Train: skip eval | Valid: time= 62.5s loss=2.866, TAw acc= 23.2% | lr=2.7e-05
+| Epoch  34, time= 81.9s | Train: skip eval | Valid: time= 62.2s loss=2.927, TAw acc= 20.5% | lr=2.4e-05
+| Epoch  35, time= 81.7s | Train: skip eval | Valid: time= 64.3s loss=2.971, TAw acc= 23.5% | lr=2.1e-05
+| Epoch  36, time= 82.2s | Train: skip eval | Valid: time= 64.8s loss=2.944, TAw acc= 26.0% | lr=1.9e-05
+| Epoch  37, time= 82.3s | Train: skip eval | Valid: time= 65.1s loss=2.989, TAw acc= 24.8% | lr=1.7e-05
+| Epoch  38, time= 82.3s | Train: skip eval | Valid: time= 65.3s loss=2.983, TAw acc= 24.2% | lr=1.4e-05
+| Epoch  39, time= 81.9s | Train: skip eval | Valid: time= 64.1s loss=3.061, TAw acc= 25.0% | lr=1.2e-05
+| Epoch  40, time= 80.6s | Train: skip eval | Valid: time= 62.6s loss=3.041, TAw acc= 24.8% | lr=1.0e-05
+| Epoch  41, time= 80.1s | Train: skip eval | Valid: time= 64.3s loss=3.040, TAw acc= 23.2% | lr=8.7e-06
+| Epoch  42, time= 80.9s | Train: skip eval | Valid: time= 65.0s loss=3.074, TAw acc= 24.8% | lr=7.1e-06
+| Epoch  43, time= 80.9s | Train: skip eval | Valid: time= 63.7s loss=3.051, TAw acc= 24.2% | lr=5.7e-06
+| Epoch  44, time= 80.5s | Train: skip eval | Valid: time= 63.5s loss=3.097, TAw acc= 23.8% | lr=4.5e-06
+| Epoch  45, time= 79.7s | Train: skip eval | Valid: time= 65.1s loss=3.103, TAw acc= 23.2% | lr=3.4e-06
+| Epoch  46, time= 80.1s | Train: skip eval | Valid: time= 64.3s loss=3.080, TAw acc= 22.8% | lr=2.6e-06
+| Epoch  47, time= 80.8s | Train: skip eval | Valid: time= 63.7s loss=3.094, TAw acc= 23.0% | lr=1.9e-06
+| Epoch  48, time= 80.7s | Train: skip eval | Valid: time= 64.6s loss=3.086, TAw acc= 23.8% | lr=1.4e-06
+| Epoch  49, time= 80.2s | Train: skip eval | Valid: time= 64.6s loss=3.083, TAw acc= 23.8% | lr=1.1e-06
+| Epoch  50, time= 81.8s | Train: skip eval | Valid: time= 63.2s loss=3.086, TAw acc= 23.8% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=1.875 | TAw acc= 58.1%, forg= 21.9% | TAg acc= 47.5%, forg= 32.5% <<<
+>>> Test on task  1 : loss=2.033 | TAw acc= 26.8%, forg= 16.4% | TAg acc=  6.8%, forg= 25.0% <<<
+>>> Test on task  2 : loss=0.856 | TAw acc= 72.6%, forg=  9.3% | TAg acc= 71.3%, forg= 10.2% <<<
+>>> Test on task  3 : loss=2.137 | TAw acc= 25.2%, forg=  0.0% | TAg acc= 21.6%, forg=  0.0% <<<
+************************************************************************************************************
+Task  4  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 80.7s/ 72.0s | Train: loss=0.863, TAw acc= 75.6% |
+| Warm-up Epoch   2, time= 74.5s/ 72.6s | Train: loss=0.671, TAw acc= 80.7% |
+| Warm-up Epoch   3, time= 81.0s/ 70.0s | Train: loss=0.570, TAw acc= 83.5% |
+| Warm-up Epoch   4, time= 67.0s/ 60.0s | Train: loss=0.519, TAw acc= 84.7% |
+| Warm-up Epoch   5, time= 67.1s/ 60.6s | Train: loss=0.495, TAw acc= 85.1% |
+[params] total:21,684,914  trainable:21,684,914  tensors:160  trainable_tensors:160
+| Epoch   1, time= 66.6s | Train: skip eval | Valid: time= 49.9s loss=0.189, TAw acc= 93.2% | * lr=1.0e-04
+| Epoch   2, time= 67.2s | Train: skip eval | Valid: time= 50.0s loss=0.108, TAw acc= 97.0% | * lr=1.0e-04
+| Epoch   3, time= 67.1s | Train: skip eval | Valid: time= 49.9s loss=0.080, TAw acc= 97.2% | * lr=9.9e-05
+| Epoch   4, time= 67.9s | Train: skip eval | Valid: time= 50.0s loss=0.125, TAw acc= 96.8% | lr=9.8e-05
+| Epoch   5, time= 67.9s | Train: skip eval | Valid: time= 49.7s loss=0.086, TAw acc= 97.8% | lr=9.8e-05
+| Epoch   6, time= 67.6s | Train: skip eval | Valid: time= 50.1s loss=0.094, TAw acc= 97.2% | lr=9.7e-05
+| Epoch   7, time= 67.9s | Train: skip eval | Valid: time= 49.9s loss=0.108, TAw acc= 96.2% | lr=9.5e-05
+| Epoch   8, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.093, TAw acc= 97.8% | lr=9.4e-05
+| Epoch   9, time= 68.1s | Train: skip eval | Valid: time= 50.1s loss=0.103, TAw acc= 97.0% | lr=9.2e-05
+| Epoch  10, time= 68.1s | Train: skip eval | Valid: time= 51.1s loss=0.085, TAw acc= 97.8% | lr=9.1e-05
+| Epoch  11, time= 67.5s | Train: skip eval | Valid: time= 50.0s loss=0.060, TAw acc= 97.0% | * lr=8.9e-05
+| Epoch  12, time= 67.2s | Train: skip eval | Valid: time= 49.9s loss=0.063, TAw acc= 98.2% | lr=8.7e-05
+| Epoch  13, time= 67.3s | Train: skip eval | Valid: time= 50.3s loss=0.061, TAw acc= 98.0% | lr=8.4e-05
+| Epoch  14, time= 66.9s | Train: skip eval | Valid: time= 54.9s loss=0.056, TAw acc= 98.2% | * lr=8.2e-05
+| Epoch  15, time= 66.9s | Train: skip eval | Valid: time= 50.5s loss=0.086, TAw acc= 97.0% | lr=8.0e-05
+| Epoch  16, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.042, TAw acc= 98.8% | * lr=7.7e-05
+| Epoch  17, time= 67.2s | Train: skip eval | Valid: time= 50.6s loss=0.074, TAw acc= 97.8% | lr=7.4e-05
+| Epoch  18, time= 67.0s | Train: skip eval | Valid: time= 50.6s loss=0.076, TAw acc= 97.8% | lr=7.2e-05
+| Epoch  19, time= 67.0s | Train: skip eval | Valid: time= 50.1s loss=0.071, TAw acc= 97.5% | lr=6.9e-05
+| Epoch  20, time= 67.4s | Train: skip eval | Valid: time= 49.7s loss=0.055, TAw acc= 98.2% | lr=6.6e-05
+| Epoch  21, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.059, TAw acc= 98.2% | lr=6.3e-05
+| Epoch  22, time= 67.7s | Train: skip eval | Valid: time= 50.4s loss=0.095, TAw acc= 96.8% | lr=6.0e-05
+| Epoch  23, time= 67.4s | Train: skip eval | Valid: time= 50.4s loss=0.057, TAw acc= 97.8% | lr=5.7e-05
+| Epoch  24, time= 67.5s | Train: skip eval | Valid: time= 50.5s loss=0.071, TAw acc= 97.0% | lr=5.4e-05
+| Epoch  25, time= 67.6s | Train: skip eval | Valid: time= 50.4s loss=0.065, TAw acc= 97.8% | lr=5.1e-05
+| Epoch  26, time= 67.7s | Train: skip eval | Valid: time= 50.8s loss=0.073, TAw acc= 97.5% | lr=4.7e-05
+| Epoch  27, time= 67.2s | Train: skip eval | Valid: time= 50.1s loss=0.069, TAw acc= 98.0% | lr=4.4e-05
+| Epoch  28, time= 67.3s | Train: skip eval | Valid: time= 50.3s loss=0.074, TAw acc= 97.2% | lr=4.1e-05
+| Epoch  29, time= 67.0s | Train: skip eval | Valid: time= 49.9s loss=0.079, TAw acc= 97.2% | lr=3.8e-05
+| Epoch  30, time= 66.9s | Train: skip eval | Valid: time= 49.9s loss=0.067, TAw acc= 97.8% | lr=3.5e-05
+| Epoch  31, time= 71.0s | Train: skip eval | Valid: time= 65.1s loss=0.058, TAw acc= 97.8% | lr=3.2e-05
+| Epoch  32, time= 81.9s | Train: skip eval | Valid: time= 65.9s loss=0.061, TAw acc= 97.8% | lr=2.9e-05
+| Epoch  33, time= 82.1s | Train: skip eval | Valid: time= 66.3s loss=0.053, TAw acc= 97.8% | lr=2.7e-05
+| Epoch  34, time= 82.7s | Train: skip eval | Valid: time= 65.8s loss=0.054, TAw acc= 97.8% | lr=2.4e-05
+| Epoch  35, time= 82.7s | Train: skip eval | Valid: time= 66.1s loss=0.056, TAw acc= 98.0% | lr=2.1e-05
+| Epoch  36, time= 82.2s | Train: skip eval | Valid: time= 66.7s loss=0.073, TAw acc= 97.8% | lr=1.9e-05
+| Epoch  37, time= 82.6s | Train: skip eval | Valid: time= 64.5s loss=0.070, TAw acc= 97.5% | lr=1.7e-05
+| Epoch  38, time= 79.7s | Train: skip eval | Valid: time= 64.3s loss=0.063, TAw acc= 97.5% | lr=1.4e-05
+| Epoch  39, time= 80.1s | Train: skip eval | Valid: time= 63.9s loss=0.075, TAw acc= 96.5% | lr=1.2e-05
+| Epoch  40, time= 80.5s | Train: skip eval | Valid: time= 63.7s loss=0.062, TAw acc= 98.2% | lr=1.0e-05
+| Epoch  41, time= 80.5s | Train: skip eval | Valid: time= 63.7s loss=0.050, TAw acc= 98.2% | lr=8.7e-06
+| Epoch  42, time= 80.5s | Train: skip eval | Valid: time= 63.4s loss=0.065, TAw acc= 97.5% | lr=7.1e-06
+| Epoch  43, time= 81.3s | Train: skip eval | Valid: time= 62.8s loss=0.063, TAw acc= 97.5% | lr=5.7e-06
+| Epoch  44, time= 80.3s | Train: skip eval | Valid: time= 63.1s loss=0.063, TAw acc= 97.2% | lr=4.5e-06
+| Epoch  45, time= 80.6s | Train: skip eval | Valid: time= 65.2s loss=0.060, TAw acc= 97.5% | lr=3.4e-06
+| Epoch  46, time= 81.3s | Train: skip eval | Valid: time= 61.5s loss=0.066, TAw acc= 97.5% | lr=2.6e-06
+| Epoch  47, time= 81.0s | Train: skip eval | Valid: time= 62.2s loss=0.060, TAw acc= 98.0% | lr=1.9e-06
+| Epoch  48, time= 80.6s | Train: skip eval | Valid: time= 63.0s loss=0.060, TAw acc= 97.8% | lr=1.4e-06
+| Epoch  49, time= 80.5s | Train: skip eval | Valid: time= 64.5s loss=0.060, TAw acc= 98.0% | lr=1.1e-06
+| Epoch  50, time= 82.9s | Train: skip eval | Valid: time= 63.4s loss=0.061, TAw acc= 98.0% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=2.380 | TAw acc= 31.1%, forg= 48.9% | TAg acc= 16.2%, forg= 63.8% <<<
+>>> Test on task  1 : loss=2.085 | TAw acc= 27.1%, forg= 16.1% | TAg acc=  1.5%, forg= 30.3% <<<
+>>> Test on task  2 : loss=0.908 | TAw acc= 69.3%, forg= 12.6% | TAg acc= 44.3%, forg= 37.2% <<<
+>>> Test on task  3 : loss=2.412 | TAw acc= 20.1%, forg=  5.1% | TAg acc=  1.8%, forg= 19.8% <<<
+>>> Test on task  4 : loss=0.084 | TAw acc= 97.5%, forg=  0.0% | TAg acc= 97.5%, forg=  0.0% <<<
+Save at ./results\./results\vit_small_inat500/multidomain10/finetuning/10
+************************************************************************************************************
+Task  5  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 80.3s/ 68.7s | Train: loss=0.617, TAw acc= 80.5% |
+| Warm-up Epoch   2, time= 67.5s/ 59.3s | Train: loss=0.486, TAw acc= 84.9% |
+| Warm-up Epoch   3, time= 67.7s/ 59.4s | Train: loss=0.418, TAw acc= 87.2% |
+| Warm-up Epoch   4, time= 67.1s/ 59.8s | Train: loss=0.395, TAw acc= 87.4% |
+| Warm-up Epoch   5, time= 67.0s/ 59.8s | Train: loss=0.369, TAw acc= 88.5% |
+[params] total:21,688,764  trainable:21,688,764  tensors:162  trainable_tensors:162
+| Epoch   1, time= 67.0s | Train: skip eval | Valid: time= 50.5s loss=0.183, TAw acc= 94.2% | * lr=1.0e-04
+| Epoch   2, time= 67.3s | Train: skip eval | Valid: time= 50.3s loss=0.136, TAw acc= 95.0% | * lr=1.0e-04
+| Epoch   3, time= 67.1s | Train: skip eval | Valid: time= 50.2s loss=0.139, TAw acc= 94.5% | lr=9.9e-05
+| Epoch   4, time= 67.1s | Train: skip eval | Valid: time= 49.9s loss=0.160, TAw acc= 95.0% | lr=9.8e-05
+| Epoch   5, time= 67.1s | Train: skip eval | Valid: time= 50.3s loss=0.152, TAw acc= 94.8% | lr=9.8e-05
+| Epoch   6, time= 66.7s | Train: skip eval | Valid: time= 49.9s loss=0.137, TAw acc= 95.5% | lr=9.7e-05
+| Epoch   7, time= 67.2s | Train: skip eval | Valid: time= 50.0s loss=0.126, TAw acc= 96.0% | * lr=9.5e-05
+| Epoch   8, time= 67.1s | Train: skip eval | Valid: time= 50.1s loss=0.164, TAw acc= 94.8% | lr=9.4e-05
+| Epoch   9, time= 67.5s | Train: skip eval | Valid: time= 49.7s loss=0.140, TAw acc= 95.8% | lr=9.2e-05
+| Epoch  10, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.135, TAw acc= 95.8% | lr=9.1e-05
+| Epoch  11, time= 67.9s | Train: skip eval | Valid: time= 49.9s loss=0.146, TAw acc= 94.8% | lr=8.9e-05
+| Epoch  12, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.137, TAw acc= 95.2% | lr=8.7e-05
+| Epoch  13, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.132, TAw acc= 96.2% | lr=8.4e-05
+| Epoch  14, time= 67.5s | Train: skip eval | Valid: time= 49.9s loss=0.113, TAw acc= 96.2% | * lr=8.2e-05
+| Epoch  15, time= 67.8s | Train: skip eval | Valid: time= 50.1s loss=0.175, TAw acc= 94.0% | lr=8.0e-05
+| Epoch  16, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.121, TAw acc= 95.2% | lr=7.7e-05
+| Epoch  17, time= 67.2s | Train: skip eval | Valid: time= 50.0s loss=0.125, TAw acc= 95.5% | lr=7.4e-05
+| Epoch  18, time= 67.5s | Train: skip eval | Valid: time= 50.1s loss=0.170, TAw acc= 93.8% | lr=7.2e-05
+| Epoch  19, time= 67.3s | Train: skip eval | Valid: time= 50.3s loss=0.174, TAw acc= 95.8% | lr=6.9e-05
+| Epoch  20, time= 68.0s | Train: skip eval | Valid: time= 50.0s loss=0.128, TAw acc= 96.0% | lr=6.6e-05
+| Epoch  21, time= 68.5s | Train: skip eval | Valid: time= 55.1s loss=0.150, TAw acc= 96.5% | lr=6.3e-05
+| Epoch  22, time= 67.9s | Train: skip eval | Valid: time= 50.3s loss=0.180, TAw acc= 95.2% | lr=6.0e-05
+| Epoch  23, time= 66.9s | Train: skip eval | Valid: time= 50.3s loss=0.131, TAw acc= 95.5% | lr=5.7e-05
+| Epoch  24, time= 67.1s | Train: skip eval | Valid: time= 49.9s loss=0.159, TAw acc= 95.2% | lr=5.4e-05
+| Epoch  25, time= 67.3s | Train: skip eval | Valid: time= 49.8s loss=0.150, TAw acc= 95.5% | lr=5.1e-05
+| Epoch  26, time= 67.5s | Train: skip eval | Valid: time= 49.9s loss=0.165, TAw acc= 94.8% | lr=4.7e-05
+| Epoch  27, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.140, TAw acc= 95.8% | lr=4.4e-05
+| Epoch  28, time= 67.8s | Train: skip eval | Valid: time= 49.9s loss=0.143, TAw acc= 95.8% | lr=4.1e-05
+| Epoch  29, time= 67.5s | Train: skip eval | Valid: time= 49.9s loss=0.145, TAw acc= 96.2% | lr=3.8e-05
+| Epoch  30, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.158, TAw acc= 95.0% | lr=3.5e-05
+| Epoch  31, time= 67.4s | Train: skip eval | Valid: time= 49.9s loss=0.160, TAw acc= 95.8% | lr=3.2e-05
+| Epoch  32, time= 67.9s | Train: skip eval | Valid: time= 49.8s loss=0.159, TAw acc= 95.5% | lr=2.9e-05
+| Epoch  33, time= 67.3s | Train: skip eval | Valid: time= 50.0s loss=0.160, TAw acc= 95.2% | lr=2.7e-05
+| Epoch  34, time= 67.2s | Train: skip eval | Valid: time= 51.0s loss=0.159, TAw acc= 95.2% | lr=2.4e-05
+| Epoch  35, time= 66.8s | Train: skip eval | Valid: time= 50.5s loss=0.148, TAw acc= 96.2% | lr=2.1e-05
+| Epoch  36, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.160, TAw acc= 94.5% | lr=1.9e-05
+| Epoch  37, time= 67.2s | Train: skip eval | Valid: time= 50.6s loss=0.134, TAw acc= 95.8% | lr=1.7e-05
+| Epoch  38, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.160, TAw acc= 95.8% | lr=1.4e-05
+| Epoch  39, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.145, TAw acc= 96.0% | lr=1.2e-05
+| Epoch  40, time= 67.1s | Train: skip eval | Valid: time= 50.4s loss=0.158, TAw acc= 96.0% | lr=1.0e-05
+| Epoch  41, time= 67.2s | Train: skip eval | Valid: time= 50.5s loss=0.157, TAw acc= 95.8% | lr=8.7e-06
+| Epoch  42, time= 67.3s | Train: skip eval | Valid: time= 50.3s loss=0.157, TAw acc= 95.8% | lr=7.1e-06
+| Epoch  43, time= 67.1s | Train: skip eval | Valid: time= 49.9s loss=0.158, TAw acc= 95.5% | lr=5.7e-06
+| Epoch  44, time= 66.9s | Train: skip eval | Valid: time= 49.9s loss=0.156, TAw acc= 96.0% | lr=4.5e-06
+| Epoch  45, time= 67.3s | Train: skip eval | Valid: time= 49.9s loss=0.155, TAw acc= 95.8% | lr=3.4e-06
+| Epoch  46, time= 67.1s | Train: skip eval | Valid: time= 49.9s loss=0.155, TAw acc= 95.8% | lr=2.6e-06
+| Epoch  47, time= 67.3s | Train: skip eval | Valid: time= 50.1s loss=0.151, TAw acc= 96.0% | lr=1.9e-06
+| Epoch  48, time= 67.5s | Train: skip eval | Valid: time= 49.7s loss=0.151, TAw acc= 96.0% | lr=1.4e-06
+| Epoch  49, time= 67.4s | Train: skip eval | Valid: time= 50.0s loss=0.150, TAw acc= 96.0% | lr=1.1e-06
+| Epoch  50, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.152, TAw acc= 96.0% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=2.127 | TAw acc= 35.3%, forg= 44.7% | TAg acc= 15.0%, forg= 65.0% <<<
+>>> Test on task  1 : loss=2.179 | TAw acc= 17.3%, forg= 25.9% | TAg acc=  0.2%, forg= 31.6% <<<
+>>> Test on task  2 : loss=1.169 | TAw acc= 62.6%, forg= 19.3% | TAg acc= 34.5%, forg= 47.0% <<<
+>>> Test on task  3 : loss=2.524 | TAw acc= 17.8%, forg=  7.4% | TAg acc=  0.0%, forg= 21.6% <<<
+>>> Test on task  4 : loss=0.223 | TAw acc= 93.7%, forg=  3.8% | TAg acc= 92.2%, forg=  5.3% <<<
+>>> Test on task  5 : loss=0.121 | TAw acc= 96.7%, forg=  0.0% | TAg acc= 95.6%, forg=  0.0% <<<
+************************************************************************************************************
+Task  6  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 66.7s/ 59.0s | Train: loss=1.404, TAw acc= 51.6% |
+| Warm-up Epoch   2, time= 67.4s/ 59.2s | Train: loss=1.232, TAw acc= 58.2% |
+| Warm-up Epoch   3, time= 67.6s/ 59.4s | Train: loss=1.137, TAw acc= 62.1% |
+| Warm-up Epoch   4, time= 67.5s/ 59.2s | Train: loss=1.057, TAw acc= 64.2% |
+| Warm-up Epoch   5, time= 67.1s/ 59.5s | Train: loss=1.024, TAw acc= 66.1% |
+[params] total:21,692,614  trainable:21,692,614  tensors:164  trainable_tensors:164
+| Epoch   1, time= 67.3s | Train: skip eval | Valid: time= 50.6s loss=0.934, TAw acc= 67.5% | * lr=1.0e-04
+| Epoch   2, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.787, TAw acc= 73.2% | * lr=1.0e-04
+| Epoch   3, time= 67.1s | Train: skip eval | Valid: time= 50.7s loss=0.820, TAw acc= 72.0% | lr=9.9e-05
+| Epoch   4, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.669, TAw acc= 76.8% | * lr=9.8e-05
+| Epoch   5, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.686, TAw acc= 77.5% | lr=9.8e-05
+| Epoch   6, time= 67.1s | Train: skip eval | Valid: time= 50.1s loss=0.787, TAw acc= 77.2% | lr=9.7e-05
+| Epoch   7, time= 67.1s | Train: skip eval | Valid: time= 50.2s loss=0.708, TAw acc= 78.2% | lr=9.5e-05
+| Epoch   8, time= 67.3s | Train: skip eval | Valid: time= 50.0s loss=0.642, TAw acc= 81.8% | * lr=9.4e-05
+| Epoch   9, time= 67.2s | Train: skip eval | Valid: time= 50.3s loss=0.709, TAw acc= 77.8% | lr=9.2e-05
+| Epoch  10, time= 67.2s | Train: skip eval | Valid: time= 50.0s loss=0.615, TAw acc= 80.2% | * lr=9.1e-05
+| Epoch  11, time= 67.2s | Train: skip eval | Valid: time= 49.9s loss=0.657, TAw acc= 80.2% | lr=8.9e-05
+| Epoch  12, time= 67.3s | Train: skip eval | Valid: time= 49.9s loss=0.726, TAw acc= 79.5% | lr=8.7e-05
+| Epoch  13, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.714, TAw acc= 81.2% | lr=8.4e-05
+| Epoch  14, time= 67.3s | Train: skip eval | Valid: time= 50.1s loss=0.651, TAw acc= 82.5% | lr=8.2e-05
+| Epoch  15, time= 67.4s | Train: skip eval | Valid: time= 50.1s loss=0.739, TAw acc= 79.8% | lr=8.0e-05
+| Epoch  16, time= 67.0s | Train: skip eval | Valid: time= 50.3s loss=0.799, TAw acc= 77.5% | lr=7.7e-05
+| Epoch  17, time= 67.7s | Train: skip eval | Valid: time= 50.3s loss=0.707, TAw acc= 80.8% | lr=7.4e-05
+| Epoch  18, time= 67.5s | Train: skip eval | Valid: time= 50.5s loss=0.730, TAw acc= 81.5% | lr=7.2e-05
+| Epoch  19, time= 67.5s | Train: skip eval | Valid: time= 50.3s loss=0.720, TAw acc= 80.0% | lr=6.9e-05
+| Epoch  20, time= 70.2s | Train: skip eval | Valid: time= 63.2s loss=0.689, TAw acc= 80.2% | lr=6.6e-05
+| Epoch  21, time= 80.7s | Train: skip eval | Valid: time= 63.3s loss=0.711, TAw acc= 81.0% | lr=6.3e-05
+| Epoch  22, time= 79.0s | Train: skip eval | Valid: time= 63.3s loss=0.658, TAw acc= 81.2% | lr=6.0e-05
+| Epoch  23, time= 79.0s | Train: skip eval | Valid: time= 63.9s loss=0.678, TAw acc= 81.5% | lr=5.7e-05
+| Epoch  24, time= 79.4s | Train: skip eval | Valid: time= 63.0s loss=0.698, TAw acc= 80.5% | lr=5.4e-05
+| Epoch  25, time= 80.3s | Train: skip eval | Valid: time= 61.4s loss=0.652, TAw acc= 82.2% | lr=5.1e-05
+| Epoch  26, time= 80.3s | Train: skip eval | Valid: time= 61.1s loss=0.694, TAw acc= 82.2% | lr=4.7e-05
+| Epoch  27, time= 80.3s | Train: skip eval | Valid: time= 61.4s loss=0.711, TAw acc= 82.5% | lr=4.4e-05
+| Epoch  28, time= 80.6s | Train: skip eval | Valid: time= 61.9s loss=0.658, TAw acc= 83.8% | lr=4.1e-05
+| Epoch  29, time= 80.3s | Train: skip eval | Valid: time= 61.9s loss=0.622, TAw acc= 82.0% | lr=3.8e-05
+| Epoch  30, time= 79.4s | Train: skip eval | Valid: time= 62.2s loss=0.656, TAw acc= 82.8% | lr=3.5e-05
+| Epoch  31, time= 79.8s | Train: skip eval | Valid: time= 62.8s loss=0.710, TAw acc= 81.5% | lr=3.2e-05
+| Epoch  32, time= 80.8s | Train: skip eval | Valid: time= 62.1s loss=0.708, TAw acc= 81.5% | lr=2.9e-05
+| Epoch  33, time= 80.0s | Train: skip eval | Valid: time= 61.7s loss=0.695, TAw acc= 82.5% | lr=2.7e-05
+| Epoch  34, time= 78.9s | Train: skip eval | Valid: time= 61.5s loss=0.642, TAw acc= 83.5% | lr=2.4e-05
+| Epoch  35, time= 80.3s | Train: skip eval | Valid: time= 62.7s loss=0.650, TAw acc= 82.8% | lr=2.1e-05
+| Epoch  36, time= 80.9s | Train: skip eval | Valid: time= 63.3s loss=0.664, TAw acc= 82.5% | lr=1.9e-05
+| Epoch  37, time= 80.1s | Train: skip eval | Valid: time= 64.5s loss=0.658, TAw acc= 82.0% | lr=1.7e-05
+| Epoch  38, time= 79.3s | Train: skip eval | Valid: time= 62.7s loss=0.667, TAw acc= 81.8% | lr=1.4e-05
+| Epoch  39, time= 79.7s | Train: skip eval | Valid: time= 62.9s loss=0.647, TAw acc= 82.5% | lr=1.2e-05
+| Epoch  40, time= 79.5s | Train: skip eval | Valid: time= 62.3s loss=0.642, TAw acc= 83.8% | lr=1.0e-05
+| Epoch  41, time= 79.1s | Train: skip eval | Valid: time= 62.9s loss=0.635, TAw acc= 83.2% | lr=8.7e-06
+| Epoch  42, time= 79.3s | Train: skip eval | Valid: time= 62.7s loss=0.639, TAw acc= 83.8% | lr=7.1e-06
+| Epoch  43, time= 79.3s | Train: skip eval | Valid: time= 63.9s loss=0.645, TAw acc= 83.0% | lr=5.7e-06
+| Epoch  44, time= 79.3s | Train: skip eval | Valid: time= 62.5s loss=0.645, TAw acc= 83.0% | lr=4.5e-06
+| Epoch  45, time= 79.3s | Train: skip eval | Valid: time= 62.9s loss=0.649, TAw acc= 83.2% | lr=3.4e-06
+| Epoch  46, time= 79.1s | Train: skip eval | Valid: time= 63.9s loss=0.649, TAw acc= 83.2% | lr=2.6e-06
+| Epoch  47, time= 79.1s | Train: skip eval | Valid: time= 63.3s loss=0.646, TAw acc= 83.2% | lr=1.9e-06
+| Epoch  48, time= 79.7s | Train: skip eval | Valid: time= 62.4s loss=0.645, TAw acc= 83.2% | lr=1.4e-06
+| Epoch  49, time= 78.1s | Train: skip eval | Valid: time= 63.3s loss=0.647, TAw acc= 83.0% | lr=1.1e-06
+| Epoch  50, time= 79.1s | Train: skip eval | Valid: time= 62.0s loss=0.648, TAw acc= 83.2% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=2.233 | TAw acc= 30.9%, forg= 49.1% | TAg acc=  8.4%, forg= 71.6% <<<
+>>> Test on task  1 : loss=2.122 | TAw acc= 23.2%, forg= 20.0% | TAg acc=  1.2%, forg= 30.6% <<<
+>>> Test on task  2 : loss=1.147 | TAw acc= 64.3%, forg= 17.6% | TAg acc= 33.0%, forg= 48.5% <<<
+>>> Test on task  3 : loss=2.447 | TAw acc= 18.2%, forg=  7.0% | TAg acc=  0.1%, forg= 21.5% <<<
+>>> Test on task  4 : loss=0.278 | TAw acc= 90.4%, forg=  7.1% | TAg acc= 86.1%, forg= 11.4% <<<
+>>> Test on task  5 : loss=0.183 | TAw acc= 95.6%, forg=  1.1% | TAg acc= 92.3%, forg=  3.3% <<<
+>>> Test on task  6 : loss=0.742 | TAw acc= 77.9%, forg=  0.0% | TAg acc= 72.8%, forg=  0.0% <<<
+************************************************************************************************************
+Task  7  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 79.1s/ 71.2s | Train: loss=0.492, TAw acc= 89.7% |
+| Warm-up Epoch   2, time= 80.8s/ 72.6s | Train: loss=0.305, TAw acc= 93.5% |
+| Warm-up Epoch   3, time= 81.0s/ 73.0s | Train: loss=0.239, TAw acc= 94.3% |
+| Warm-up Epoch   4, time= 79.2s/ 72.8s | Train: loss=0.196, TAw acc= 95.3% |
+| Warm-up Epoch   5, time= 79.0s/ 71.8s | Train: loss=0.175, TAw acc= 95.5% |
+[params] total:21,696,464  trainable:21,696,464  tensors:166  trainable_tensors:166
+| Epoch   1, time= 79.4s | Train: skip eval | Valid: time= 62.5s loss=0.025, TAw acc= 99.0% | * lr=1.0e-04
+| Epoch   2, time= 78.8s | Train: skip eval | Valid: time= 63.7s loss=0.013, TAw acc= 99.8% | * lr=1.0e-04
+| Epoch   3, time= 78.3s | Train: skip eval | Valid: time= 63.9s loss=0.028, TAw acc= 99.5% | lr=9.9e-05
+| Epoch   4, time= 79.4s | Train: skip eval | Valid: time= 63.0s loss=0.030, TAw acc= 99.0% | lr=9.8e-05
+| Epoch   5, time= 79.5s | Train: skip eval | Valid: time= 63.2s loss=0.029, TAw acc= 99.0% | lr=9.8e-05
+| Epoch   6, time= 79.7s | Train: skip eval | Valid: time= 63.0s loss=0.006, TAw acc=100.0% | * lr=9.7e-05
+| Epoch   7, time= 81.0s | Train: skip eval | Valid: time= 61.7s loss=0.017, TAw acc= 99.5% | lr=9.5e-05
+| Epoch   8, time= 81.0s | Train: skip eval | Valid: time= 61.9s loss=0.023, TAw acc= 99.2% | lr=9.4e-05
+| Epoch   9, time= 79.9s | Train: skip eval | Valid: time= 61.7s loss=0.024, TAw acc= 98.8% | lr=9.2e-05
+| Epoch  10, time= 79.1s | Train: skip eval | Valid: time= 62.1s loss=0.042, TAw acc= 99.0% | lr=9.1e-05
+| Epoch  11, time= 79.7s | Train: skip eval | Valid: time= 63.1s loss=0.010, TAw acc= 99.5% | lr=8.9e-05
+| Epoch  12, time= 77.9s | Train: skip eval | Valid: time= 62.1s loss=0.017, TAw acc= 99.5% | lr=8.7e-05
+| Epoch  13, time= 80.7s | Train: skip eval | Valid: time= 63.1s loss=0.008, TAw acc= 99.8% | lr=8.4e-05
+| Epoch  14, time= 80.7s | Train: skip eval | Valid: time= 63.5s loss=0.005, TAw acc= 99.8% | * lr=8.2e-05
+| Epoch  15, time= 79.5s | Train: skip eval | Valid: time= 63.1s loss=0.018, TAw acc= 99.5% | lr=8.0e-05
+| Epoch  16, time= 79.5s | Train: skip eval | Valid: time= 63.3s loss=0.006, TAw acc= 99.8% | lr=7.7e-05
+| Epoch  17, time= 79.7s | Train: skip eval | Valid: time= 62.9s loss=0.009, TAw acc= 99.8% | lr=7.4e-05
+| Epoch  18, time= 79.3s | Train: skip eval | Valid: time= 62.1s loss=0.009, TAw acc= 99.5% | lr=7.2e-05
+| Epoch  19, time= 79.3s | Train: skip eval | Valid: time= 62.9s loss=0.007, TAw acc= 99.8% | lr=6.9e-05
+| Epoch  20, time= 79.9s | Train: skip eval | Valid: time= 62.7s loss=0.014, TAw acc= 99.2% | lr=6.6e-05
+| Epoch  21, time= 79.9s | Train: skip eval | Valid: time= 62.1s loss=0.008, TAw acc= 99.8% | lr=6.3e-05
+| Epoch  22, time= 80.7s | Train: skip eval | Valid: time= 62.1s loss=0.012, TAw acc= 99.5% | lr=6.0e-05
+| Epoch  23, time= 79.1s | Train: skip eval | Valid: time= 62.7s loss=0.005, TAw acc= 99.8% | * lr=5.7e-05
+| Epoch  24, time= 79.7s | Train: skip eval | Valid: time= 61.9s loss=0.003, TAw acc= 99.8% | * lr=5.4e-05
+| Epoch  25, time= 80.7s | Train: skip eval | Valid: time= 61.7s loss=0.024, TAw acc= 99.0% | lr=5.1e-05
+| Epoch  26, time= 79.3s | Train: skip eval | Valid: time= 61.9s loss=0.004, TAw acc=100.0% | lr=4.7e-05
+| Epoch  27, time= 80.9s | Train: skip eval | Valid: time= 62.3s loss=0.004, TAw acc=100.0% | lr=4.4e-05
+| Epoch  28, time= 80.9s | Train: skip eval | Valid: time= 61.9s loss=0.009, TAw acc= 99.5% | lr=4.1e-05
+| Epoch  29, time= 79.7s | Train: skip eval | Valid: time= 62.1s loss=0.014, TAw acc= 99.5% | lr=3.8e-05
+| Epoch  30, time= 79.1s | Train: skip eval | Valid: time= 61.5s loss=0.007, TAw acc= 99.5% | lr=3.5e-05
+| Epoch  31, time= 79.1s | Train: skip eval | Valid: time= 62.7s loss=0.013, TAw acc= 99.8% | lr=3.2e-05
+| Epoch  32, time= 81.0s | Train: skip eval | Valid: time= 63.5s loss=0.005, TAw acc= 99.8% | lr=2.9e-05
+| Epoch  33, time= 81.2s | Train: skip eval | Valid: time= 64.4s loss=0.001, TAw acc=100.0% | * lr=2.7e-05
+| Epoch  34, time= 81.0s | Train: skip eval | Valid: time= 63.5s loss=0.002, TAw acc=100.0% | lr=2.4e-05
+| Epoch  35, time= 74.1s | Train: skip eval | Valid: time= 50.1s loss=0.002, TAw acc=100.0% | lr=2.1e-05
+| Epoch  36, time= 67.3s | Train: skip eval | Valid: time= 50.1s loss=0.002, TAw acc=100.0% | lr=1.9e-05
+| Epoch  37, time= 67.5s | Train: skip eval | Valid: time= 49.9s loss=0.004, TAw acc= 99.8% | lr=1.7e-05
+| Epoch  38, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.002, TAw acc=100.0% | lr=1.4e-05
+| Epoch  39, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.006, TAw acc= 99.5% | lr=1.2e-05
+| Epoch  40, time= 67.6s | Train: skip eval | Valid: time= 50.0s loss=0.002, TAw acc=100.0% | lr=1.0e-05
+| Epoch  41, time= 67.9s | Train: skip eval | Valid: time= 49.7s loss=0.004, TAw acc= 99.8% | lr=8.7e-06
+| Epoch  42, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.003, TAw acc=100.0% | lr=7.1e-06
+| Epoch  43, time= 67.8s | Train: skip eval | Valid: time= 50.3s loss=0.005, TAw acc=100.0% | lr=5.7e-06
+| Epoch  44, time= 67.4s | Train: skip eval | Valid: time= 49.9s loss=0.004, TAw acc= 99.8% | lr=4.5e-06
+| Epoch  45, time= 67.5s | Train: skip eval | Valid: time= 49.9s loss=0.004, TAw acc= 99.8% | lr=3.4e-06
+| Epoch  46, time= 67.1s | Train: skip eval | Valid: time= 50.7s loss=0.003, TAw acc= 99.8% | lr=2.6e-06
+| Epoch  47, time= 66.6s | Train: skip eval | Valid: time= 50.5s loss=0.004, TAw acc= 99.8% | lr=1.9e-06
+| Epoch  48, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.003, TAw acc= 99.8% | lr=1.4e-06
+| Epoch  49, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.003, TAw acc= 99.8% | lr=1.1e-06
+| Epoch  50, time= 67.1s | Train: skip eval | Valid: time= 50.7s loss=0.003, TAw acc= 99.8% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=2.328 | TAw acc= 31.7%, forg= 48.3% | TAg acc=  3.1%, forg= 76.9% <<<
+>>> Test on task  1 : loss=2.214 | TAw acc= 18.8%, forg= 24.4% | TAg acc=  0.0%, forg= 31.8% <<<
+>>> Test on task  2 : loss=1.608 | TAw acc= 48.2%, forg= 33.7% | TAg acc= 17.6%, forg= 63.9% <<<
+>>> Test on task  3 : loss=2.421 | TAw acc= 17.5%, forg=  7.7% | TAg acc=  0.0%, forg= 21.6% <<<
+>>> Test on task  4 : loss=0.416 | TAw acc= 86.9%, forg= 10.6% | TAg acc= 78.2%, forg= 19.3% <<<
+>>> Test on task  5 : loss=0.231 | TAw acc= 92.4%, forg=  4.3% | TAg acc= 82.4%, forg= 13.2% <<<
+>>> Test on task  6 : loss=1.002 | TAw acc= 68.9%, forg=  9.0% | TAg acc= 46.9%, forg= 25.9% <<<
+>>> Test on task  7 : loss=0.006 | TAw acc= 99.8%, forg=  0.0% | TAg acc= 99.8%, forg=  0.0% <<<
+Save at ./results\./results\vit_small_inat500/multidomain10/finetuning/10
+************************************************************************************************************
+Task  8  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 67.3s/ 59.9s | Train: loss=1.010, TAw acc= 68.1% |
+| Warm-up Epoch   2, time= 66.5s/ 59.8s | Train: loss=0.787, TAw acc= 75.4% |
+| Warm-up Epoch   3, time= 67.0s/ 60.0s | Train: loss=0.672, TAw acc= 78.9% |
+| Warm-up Epoch   4, time= 66.8s/ 59.8s | Train: loss=0.593, TAw acc= 82.0% |
+| Warm-up Epoch   5, time= 67.0s/ 59.4s | Train: loss=0.562, TAw acc= 83.6% |
+[params] total:21,700,314  trainable:21,700,314  tensors:168  trainable_tensors:168
+| Epoch   1, time= 67.0s | Train: skip eval | Valid: time= 50.0s loss=0.064, TAw acc= 98.2% | * lr=1.0e-04
+| Epoch   2, time= 67.4s | Train: skip eval | Valid: time= 49.9s loss=0.068, TAw acc= 98.5% | lr=1.0e-04
+| Epoch   3, time= 67.9s | Train: skip eval | Valid: time= 55.9s loss=0.021, TAw acc= 99.8% | * lr=9.9e-05
+| Epoch   4, time= 82.4s | Train: skip eval | Valid: time= 65.1s loss=0.040, TAw acc= 99.0% | lr=9.8e-05
+| Epoch   5, time= 81.0s | Train: skip eval | Valid: time= 65.5s loss=0.015, TAw acc= 99.8% | * lr=9.8e-05
+| Epoch   6, time= 80.7s | Train: skip eval | Valid: time= 63.9s loss=0.009, TAw acc= 99.5% | * lr=9.7e-05
+| Epoch   7, time= 79.8s | Train: skip eval | Valid: time= 63.2s loss=0.017, TAw acc= 99.8% | lr=9.5e-05
+| Epoch   8, time= 79.5s | Train: skip eval | Valid: time= 62.7s loss=0.006, TAw acc= 99.8% | * lr=9.4e-05
+| Epoch   9, time= 80.9s | Train: skip eval | Valid: time= 63.5s loss=0.002, TAw acc=100.0% | * lr=9.2e-05
+| Epoch  10, time= 80.3s | Train: skip eval | Valid: time= 62.7s loss=0.001, TAw acc=100.0% | * lr=9.1e-05
+| Epoch  11, time= 80.7s | Train: skip eval | Valid: time= 63.3s loss=0.004, TAw acc= 99.8% | lr=8.9e-05
+| Epoch  12, time= 80.0s | Train: skip eval | Valid: time= 63.1s loss=0.003, TAw acc=100.0% | lr=8.7e-05
+| Epoch  13, time= 81.0s | Train: skip eval | Valid: time= 52.1s loss=0.004, TAw acc=100.0% | lr=8.4e-05
+| Epoch  14, time= 67.6s | Train: skip eval | Valid: time= 49.9s loss=0.006, TAw acc= 99.8% | lr=8.2e-05
+| Epoch  15, time= 67.0s | Train: skip eval | Valid: time= 50.6s loss=0.002, TAw acc=100.0% | lr=8.0e-05
+| Epoch  16, time= 66.8s | Train: skip eval | Valid: time= 50.4s loss=0.001, TAw acc=100.0% | * lr=7.7e-05
+| Epoch  17, time= 67.5s | Train: skip eval | Valid: time= 50.3s loss=0.004, TAw acc= 99.8% | lr=7.4e-05
+| Epoch  18, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.008, TAw acc= 99.8% | lr=7.2e-05
+| Epoch  19, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.003, TAw acc=100.0% | lr=6.9e-05
+| Epoch  20, time= 67.3s | Train: skip eval | Valid: time= 50.5s loss=0.002, TAw acc=100.0% | lr=6.6e-05
+| Epoch  21, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.009, TAw acc= 99.8% | lr=6.3e-05
+| Epoch  22, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.001, TAw acc=100.0% | lr=6.0e-05
+| Epoch  23, time= 66.9s | Train: skip eval | Valid: time= 50.4s loss=0.002, TAw acc=100.0% | lr=5.7e-05
+| Epoch  24, time= 67.2s | Train: skip eval | Valid: time= 50.3s loss=0.001, TAw acc=100.0% | lr=5.4e-05
+| Epoch  25, time= 67.2s | Train: skip eval | Valid: time= 50.0s loss=0.000, TAw acc=100.0% | * lr=5.1e-05
+| Epoch  26, time= 66.8s | Train: skip eval | Valid: time= 50.0s loss=0.001, TAw acc=100.0% | lr=4.7e-05
+| Epoch  27, time= 67.3s | Train: skip eval | Valid: time= 50.1s loss=0.001, TAw acc=100.0% | lr=4.4e-05
+| Epoch  28, time= 67.3s | Train: skip eval | Valid: time= 50.1s loss=0.001, TAw acc=100.0% | lr=4.1e-05
+| Epoch  29, time= 67.3s | Train: skip eval | Valid: time= 50.1s loss=0.001, TAw acc=100.0% | lr=3.8e-05
+| Epoch  30, time= 67.5s | Train: skip eval | Valid: time= 50.1s loss=0.001, TAw acc=100.0% | lr=3.5e-05
+| Epoch  31, time= 67.6s | Train: skip eval | Valid: time= 50.1s loss=0.002, TAw acc=100.0% | lr=3.2e-05
+| Epoch  32, time= 67.9s | Train: skip eval | Valid: time= 49.9s loss=0.000, TAw acc=100.0% | * lr=2.9e-05
+| Epoch  33, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.000, TAw acc=100.0% | * lr=2.7e-05
+| Epoch  34, time= 67.8s | Train: skip eval | Valid: time= 50.2s loss=0.001, TAw acc=100.0% | lr=2.4e-05
+| Epoch  35, time= 67.9s | Train: skip eval | Valid: time= 49.9s loss=0.001, TAw acc=100.0% | lr=2.1e-05
+| Epoch  36, time= 67.7s | Train: skip eval | Valid: time= 50.1s loss=0.000, TAw acc=100.0% | lr=1.9e-05
+| Epoch  37, time= 67.7s | Train: skip eval | Valid: time= 49.9s loss=0.000, TAw acc=100.0% | * lr=1.7e-05
+| Epoch  38, time= 67.6s | Train: skip eval | Valid: time= 50.1s loss=0.000, TAw acc=100.0% | lr=1.4e-05
+| Epoch  39, time= 67.5s | Train: skip eval | Valid: time= 50.9s loss=0.000, TAw acc=100.0% | * lr=1.2e-05
+| Epoch  40, time= 66.6s | Train: skip eval | Valid: time= 50.7s loss=0.000, TAw acc=100.0% | lr=1.0e-05
+| Epoch  41, time= 67.3s | Train: skip eval | Valid: time= 50.6s loss=0.000, TAw acc=100.0% | * lr=8.7e-06
+| Epoch  42, time= 67.3s | Train: skip eval | Valid: time= 50.4s loss=0.000, TAw acc=100.0% | lr=7.1e-06
+| Epoch  43, time= 67.3s | Train: skip eval | Valid: time= 50.7s loss=0.000, TAw acc=100.0% | lr=5.7e-06
+| Epoch  44, time= 67.3s | Train: skip eval | Valid: time= 50.3s loss=0.001, TAw acc=100.0% | lr=4.5e-06
+| Epoch  45, time= 67.1s | Train: skip eval | Valid: time= 50.5s loss=0.001, TAw acc=100.0% | lr=3.4e-06
+| Epoch  46, time= 67.3s | Train: skip eval | Valid: time= 50.6s loss=0.000, TAw acc=100.0% | lr=2.6e-06
+| Epoch  47, time= 67.5s | Train: skip eval | Valid: time= 50.3s loss=0.000, TAw acc=100.0% | lr=1.9e-06
+| Epoch  48, time= 67.3s | Train: skip eval | Valid: time= 49.8s loss=0.000, TAw acc=100.0% | lr=1.4e-06
+| Epoch  49, time= 67.1s | Train: skip eval | Valid: time= 50.1s loss=0.000, TAw acc=100.0% | lr=1.1e-06
+| Epoch  50, time= 67.1s | Train: skip eval | Valid: time= 50.1s loss=0.000, TAw acc=100.0% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=2.531 | TAw acc= 25.5%, forg= 54.5% | TAg acc=  1.8%, forg= 78.2% <<<
+>>> Test on task  1 : loss=2.164 | TAw acc= 22.0%, forg= 21.2% | TAg acc=  0.1%, forg= 31.7% <<<
+>>> Test on task  2 : loss=1.899 | TAw acc= 38.5%, forg= 43.4% | TAg acc= 14.3%, forg= 67.2% <<<
+>>> Test on task  3 : loss=2.654 | TAw acc= 15.0%, forg= 10.2% | TAg acc=  0.0%, forg= 21.6% <<<
+>>> Test on task  4 : loss=0.512 | TAw acc= 83.2%, forg= 14.3% | TAg acc= 65.8%, forg= 31.7% <<<
+>>> Test on task  5 : loss=0.343 | TAw acc= 88.8%, forg=  7.9% | TAg acc= 73.8%, forg= 21.8% <<<
+>>> Test on task  6 : loss=0.959 | TAw acc= 70.5%, forg=  7.4% | TAg acc= 34.9%, forg= 37.9% <<<
+>>> Test on task  7 : loss=0.078 | TAw acc= 97.8%, forg=  2.0% | TAg acc= 96.7%, forg=  3.1% <<<
+>>> Test on task  8 : loss=0.042 | TAw acc= 99.2%, forg=  0.0% | TAg acc= 99.1%, forg=  0.0% <<<
+************************************************************************************************************
+Task  9  [epochs 0-50]
+************************************************************************************************************
+| Warm-up Epoch   1, time= 79.4s/ 73.6s | Train: loss=1.661, TAw acc= 41.0% |
+| Warm-up Epoch   2, time= 79.6s/ 72.0s | Train: loss=1.546, TAw acc= 44.4% |
+| Warm-up Epoch   3, time= 79.8s/ 70.9s | Train: loss=1.489, TAw acc= 46.8% |
+| Warm-up Epoch   4, time= 80.9s/ 71.0s | Train: loss=1.438, TAw acc= 48.2% |
+| Warm-up Epoch   5, time= 80.2s/ 71.7s | Train: loss=1.393, TAw acc= 50.9% |
+[params] total:21,704,164  trainable:21,704,164  tensors:170  trainable_tensors:170
+| Epoch   1, time= 80.7s | Train: skip eval | Valid: time= 63.1s loss=1.260, TAw acc= 53.5% | * lr=1.0e-04
+| Epoch   2, time= 81.1s | Train: skip eval | Valid: time= 63.1s loss=1.209, TAw acc= 56.0% | * lr=1.0e-04
+| Epoch   3, time= 81.2s | Train: skip eval | Valid: time= 64.0s loss=1.222, TAw acc= 56.0% | lr=9.9e-05
+| Epoch   4, time= 81.0s | Train: skip eval | Valid: time= 63.1s loss=1.220, TAw acc= 55.5% | lr=9.8e-05
+| Epoch   5, time= 80.8s | Train: skip eval | Valid: time= 64.1s loss=1.259, TAw acc= 54.8% | lr=9.8e-05
+| Epoch   6, time= 82.9s | Train: skip eval | Valid: time= 64.5s loss=1.273, TAw acc= 57.5% | lr=9.7e-05
+| Epoch   7, time= 79.5s | Train: skip eval | Valid: time= 63.1s loss=1.365, TAw acc= 55.0% | lr=9.5e-05
+| Epoch   8, time= 81.1s | Train: skip eval | Valid: time= 63.6s loss=1.334, TAw acc= 55.8% | lr=9.4e-05
+| Epoch   9, time= 81.5s | Train: skip eval | Valid: time= 64.4s loss=1.383, TAw acc= 56.8% | lr=9.2e-05
+| Epoch  10, time= 81.5s | Train: skip eval | Valid: time= 60.6s loss=1.433, TAw acc= 55.8% | lr=9.1e-05
+| Epoch  11, time= 81.7s | Train: skip eval | Valid: time= 64.9s loss=1.526, TAw acc= 55.8% | lr=8.9e-05
+| Epoch  12, time= 81.8s | Train: skip eval | Valid: time= 63.4s loss=1.459, TAw acc= 56.5% | lr=8.7e-05
+| Epoch  13, time= 83.8s | Train: skip eval | Valid: time= 66.4s loss=1.534, TAw acc= 59.8% | lr=8.4e-05
+| Epoch  14, time= 71.5s | Train: skip eval | Valid: time= 50.9s loss=1.585, TAw acc= 57.0% | lr=8.2e-05
+| Epoch  15, time= 67.5s | Train: skip eval | Valid: time= 50.8s loss=1.596, TAw acc= 56.2% | lr=8.0e-05
+| Epoch  16, time= 81.9s | Train: skip eval | Valid: time= 64.9s loss=1.600, TAw acc= 56.5% | lr=7.7e-05
+| Epoch  17, time= 82.1s | Train: skip eval | Valid: time= 64.5s loss=1.691, TAw acc= 55.2% | lr=7.4e-05
+| Epoch  18, time= 80.5s | Train: skip eval | Valid: time= 64.7s loss=1.649, TAw acc= 58.5% | lr=7.2e-05
+| Epoch  19, time= 82.1s | Train: skip eval | Valid: time= 64.9s loss=1.767, TAw acc= 54.5% | lr=6.9e-05
+| Epoch  20, time= 82.6s | Train: skip eval | Valid: time= 64.3s loss=1.730, TAw acc= 56.2% | lr=6.6e-05
+| Epoch  21, time= 81.9s | Train: skip eval | Valid: time= 65.1s loss=1.756, TAw acc= 53.5% | lr=6.3e-05
+| Epoch  22, time= 82.1s | Train: skip eval | Valid: time= 65.1s loss=1.695, TAw acc= 57.2% | lr=6.0e-05
+| Epoch  23, time= 81.7s | Train: skip eval | Valid: time= 64.5s loss=1.787, TAw acc= 57.5% | lr=5.7e-05
+| Epoch  24, time= 81.7s | Train: skip eval | Valid: time= 65.1s loss=1.774, TAw acc= 57.2% | lr=5.4e-05
+| Epoch  25, time= 82.5s | Train: skip eval | Valid: time= 64.3s loss=1.812, TAw acc= 57.2% | lr=5.1e-05
+| Epoch  26, time= 82.0s | Train: skip eval | Valid: time= 64.5s loss=1.740, TAw acc= 57.5% | lr=4.7e-05
+| Epoch  27, time= 81.9s | Train: skip eval | Valid: time= 65.0s loss=1.802, TAw acc= 58.2% | lr=4.4e-05
+| Epoch  28, time= 82.5s | Train: skip eval | Valid: time= 64.3s loss=1.777, TAw acc= 57.8% | lr=4.1e-05
+| Epoch  29, time= 82.1s | Train: skip eval | Valid: time= 64.5s loss=1.818, TAw acc= 57.5% | lr=3.8e-05
+| Epoch  30, time= 82.0s | Train: skip eval | Valid: time= 64.9s loss=1.734, TAw acc= 59.5% | lr=3.5e-05
+| Epoch  31, time= 82.4s | Train: skip eval | Valid: time= 64.8s loss=1.730, TAw acc= 59.0% | lr=3.2e-05
+| Epoch  32, time= 81.6s | Train: skip eval | Valid: time= 65.0s loss=1.748, TAw acc= 57.2% | lr=2.9e-05
+| Epoch  33, time= 82.3s | Train: skip eval | Valid: time= 64.9s loss=1.796, TAw acc= 57.8% | lr=2.7e-05
+| Epoch  34, time= 80.7s | Train: skip eval | Valid: time= 64.9s loss=1.749, TAw acc= 57.8% | lr=2.4e-05
+| Epoch  35, time= 81.9s | Train: skip eval | Valid: time= 65.1s loss=1.774, TAw acc= 59.2% | lr=2.1e-05
+| Epoch  36, time= 82.7s | Train: skip eval | Valid: time= 66.5s loss=1.754, TAw acc= 57.2% | lr=1.9e-05
+| Epoch  37, time= 82.3s | Train: skip eval | Valid: time= 64.5s loss=1.735, TAw acc= 58.0% | lr=1.7e-05
+| Epoch  38, time= 82.3s | Train: skip eval | Valid: time= 64.7s loss=1.757, TAw acc= 59.8% | lr=1.4e-05
+| Epoch  39, time= 82.1s | Train: skip eval | Valid: time= 63.7s loss=1.790, TAw acc= 59.0% | lr=1.2e-05
+| Epoch  40, time= 80.5s | Train: skip eval | Valid: time= 64.9s loss=1.768, TAw acc= 58.2% | lr=1.0e-05
+| Epoch  41, time= 82.4s | Train: skip eval | Valid: time= 64.9s loss=1.759, TAw acc= 58.2% | lr=8.7e-06
+| Epoch  42, time= 82.1s | Train: skip eval | Valid: time= 64.1s loss=1.761, TAw acc= 58.8% | lr=7.1e-06
+| Epoch  43, time= 81.5s | Train: skip eval | Valid: time= 64.9s loss=1.755, TAw acc= 59.2% | lr=5.7e-06
+| Epoch  44, time= 82.1s | Train: skip eval | Valid: time= 65.2s loss=1.760, TAw acc= 57.8% | lr=4.5e-06
+| Epoch  45, time= 82.6s | Train: skip eval | Valid: time= 65.1s loss=1.771, TAw acc= 59.0% | lr=3.4e-06
+| Epoch  46, time= 81.9s | Train: skip eval | Valid: time= 64.9s loss=1.782, TAw acc= 59.5% | lr=2.6e-06
+| Epoch  47, time= 81.9s | Train: skip eval | Valid: time= 63.9s loss=1.778, TAw acc= 59.2% | lr=1.9e-06
+| Epoch  48, time= 80.7s | Train: skip eval | Valid: time= 64.2s loss=1.783, TAw acc= 58.8% | lr=1.4e-06
+| Epoch  49, time= 81.2s | Train: skip eval | Valid: time= 65.1s loss=1.777, TAw acc= 58.8% | lr=1.1e-06
+| Epoch  50, time= 82.4s | Train: skip eval | Valid: time= 64.6s loss=1.780, TAw acc= 59.0% | lr=1.0e-06
+------------------------------------------------------------------------------------------------------------
+>>> Test on task  0 : loss=2.621 | TAw acc= 23.4%, forg= 56.6% | TAg acc=  1.0%, forg= 79.0% <<<
+>>> Test on task  1 : loss=2.058 | TAw acc= 25.2%, forg= 18.0% | TAg acc=  0.0%, forg= 31.8% <<<
+>>> Test on task  2 : loss=1.576 | TAw acc= 48.0%, forg= 33.9% | TAg acc=  8.8%, forg= 72.7% <<<
+>>> Test on task  3 : loss=2.454 | TAw acc= 14.6%, forg= 10.6% | TAg acc=  0.0%, forg= 21.6% <<<
+>>> Test on task  4 : loss=0.367 | TAw acc= 88.3%, forg=  9.2% | TAg acc= 72.8%, forg= 24.7% <<<
+>>> Test on task  5 : loss=0.292 | TAw acc= 90.6%, forg=  6.1% | TAg acc= 63.7%, forg= 31.9% <<<
+>>> Test on task  6 : loss=1.019 | TAw acc= 66.9%, forg= 11.0% | TAg acc= 36.2%, forg= 36.6% <<<
+>>> Test on task  7 : loss=0.180 | TAw acc= 93.5%, forg=  6.3% | TAg acc= 92.8%, forg=  7.0% <<<
+>>> Test on task  8 : loss=0.099 | TAw acc= 96.0%, forg=  3.2% | TAg acc= 94.9%, forg=  4.2% <<<
+>>> Test on task  9 : loss=1.276 | TAw acc= 51.4%, forg=  0.0% | TAg acc= 23.7%, forg=  0.0% <<<
+Save at ./results\./results\vit_small_inat500/multidomain10/finetuning/10
+Plotting last layer analysis...
+************************************************************************************************************
+TAw Acc
+	 80.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 80.0% 
+	 75.0%  43.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 59.1% 
+	 73.3%  33.8%  81.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 63.0% 
+	 58.1%  26.8%  72.6%  25.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 45.7% 
+	 31.1%  27.1%  69.3%  20.1%  97.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 49.0% 
+	 35.3%  17.3%  62.6%  17.8%  93.7%  96.7%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.9% 
+	 30.9%  23.2%  64.3%  18.2%  90.4%  95.6%  77.9%   0.0%   0.0%   0.0% 	Avg.: 57.2% 
+	 31.7%  18.8%  48.2%  17.5%  86.9%  92.4%  68.9%  99.8%   0.0%   0.0% 	Avg.: 58.0% 
+	 25.5%  22.0%  38.5%  15.0%  83.2%  88.8%  70.5%  97.8%  99.2%   0.0% 	Avg.: 60.1% 
+	 23.4%  25.2%  48.0%  14.6%  88.3%  90.6%  66.9%  93.5%  96.0%  51.4% 	Avg.: 59.8% 
+************************************************************************************************************
+TAg Acc
+	 80.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 80.0% 
+	 74.9%  31.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.4% 
+	 69.9%  24.1%  81.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 58.5% 
+	 47.5%   6.8%  71.3%  21.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 36.8% 
+	 16.2%   1.5%  44.3%   1.8%  97.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 32.3% 
+	 15.0%   0.2%  34.5%   0.0%  92.2%  95.6%   0.0%   0.0%   0.0%   0.0% 	Avg.: 39.6% 
+	  8.4%   1.2%  33.0%   0.1%  86.1%  92.3%  72.8%   0.0%   0.0%   0.0% 	Avg.: 42.0% 
+	  3.1%   0.0%  17.6%   0.0%  78.2%  82.4%  46.9%  99.8%   0.0%   0.0% 	Avg.: 41.0% 
+	  1.8%   0.1%  14.3%   0.0%  65.8%  73.8%  34.9%  96.7%  99.1%   0.0% 	Avg.: 42.9% 
+	  1.0%   0.0%   8.8%   0.0%  72.8%  63.7%  36.2%  92.8%  94.9%  23.7% 	Avg.: 39.4% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 
+	  5.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  5.0% 
+	  6.7%   9.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.1% 
+	 21.9%  16.4%   9.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 15.9% 
+	 48.9%  16.1%  12.6%   5.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 20.7% 
+	 44.7%  25.9%  19.3%   7.4%   3.8%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 20.2% 
+	 49.1%  20.0%  17.6%   7.0%   7.1%   1.1%   0.0%   0.0%   0.0%   0.0% 	Avg.: 17.0% 
+	 48.3%  24.4%  33.7%   7.7%  10.6%   4.3%   9.0%   0.0%   0.0%   0.0% 	Avg.: 19.7% 
+	 54.5%  21.2%  43.4%  10.2%  14.3%   7.9%   7.4%   2.0%   0.0%   0.0% 	Avg.: 20.1% 
+	 56.6%  18.0%  33.9%  10.6%   9.2%   6.1%  11.0%   6.3%   3.2%   0.0% 	Avg.: 17.2% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 
+	  5.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  5.1% 
+	 10.1%   7.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.9% 
+	 32.5%  25.0%  10.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 22.6% 
+	 63.8%  30.3%  37.2%  19.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 37.8% 
+	 65.0%  31.6%  47.0%  21.6%   5.3%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 34.1% 
+	 71.6%  30.6%  48.5%  21.5%  11.4%   3.3%   0.0%   0.0%   0.0%   0.0% 	Avg.: 31.2% 
+	 76.9%  31.8%  63.9%  21.6%  19.3%  13.2%  25.9%   0.0%   0.0%   0.0% 	Avg.: 36.1% 
+	 78.2%  31.7%  67.2%  21.6%  31.7%  21.8%  37.9%   3.1%   0.0%   0.0% 	Avg.: 36.7% 
+	 79.0%  31.8%  72.7%  21.6%  24.7%  31.9%  36.6%   7.0%   4.2%   0.0% 	Avg.: 34.4% 
+************************************************************************************************************
+[Elapsed time = 21.6 h]
+Done!
