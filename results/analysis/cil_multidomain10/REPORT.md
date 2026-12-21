@@ -174,3 +174,25 @@ interclass-distance reports (`results/analysis/interclass_distance*/REPORT.md`) 
 - **Best epoch is early on the hard domains.** By validation loss the kept model comes from epoch 2-11 for
   GalaxyZoo2, ChestXray14 and Buildings (finetuning and lwf_oracle_l1), so most of their 50 epochs are not
   used.
+
+## Figures
+
+Average accuracy / forgetting over the tasks seen so far, after each task, for all runs: `figures/cil/` (the 8 CIL
+runs) and `figures/simplecil/` (SimpleCIL on each final backbone + the pretrained baseline), each with
+`taw_acc.png`, `tag_acc.png`, `taw_forg.png`, `tag_forg.png`. One color per method, line style per lambda; same
+colors in both sets. Regenerate from the repo root (`TN` = the 10 domain names, in task order):
+
+```
+E=experiment_results/local_inat500_cil_challenge; O=results/analysis/cil_multidomain10/figures
+TN=(HEST GalaxyZoo2 Food101 ChestXray14 RESISC45 Fashion Fish PlantDisease GTSRB Buildings)
+python src/plot_compare_approach.py --no_show --title "multidomain10 CIL (iNat-500 ViT-S)" --save_dir $O/cil --task_names $TN \
+  --run "finetuning=$E/finetuning" \
+  --run "lwf_v2 λ1|lwf_v2=$E/lwf_v2_l1" --run "lwf_v2 λ3|lwf_v2=$E/lwf_v2_l3" --run "lwf_v2 λ6|lwf_v2=$E/lwf_v2_l6" \
+  --run "lwf_oracle λ1|lwf_oracle=$E/lwf_oracle_l1" --run "lwf_oracle λ3|lwf_oracle=$E/lwf_oracle_l3" --run "lwf_oracle λ6|lwf_oracle=$E/lwf_oracle_l6" \
+  --run "joint_v3=$E/joint_v3"
+python src/plot_compare_approach.py --no_show --title "multidomain10 SimpleCIL on each backbone" --save_dir $O/simplecil --task_names $TN \
+  --run "finetuning=$E/simplecil_finetuning" \
+  --run "lwf_v2 λ1|lwf_v2=$E/simplecil_lwf_v2_l1" --run "lwf_v2 λ3|lwf_v2=$E/simplecil_lwf_v2_l3" --run "lwf_v2 λ6|lwf_v2=$E/simplecil_lwf_v2_l6" \
+  --run "lwf_oracle λ1|lwf_oracle=$E/simplecil_lwf_oracle_l1" --run "lwf_oracle λ3|lwf_oracle=$E/simplecil_lwf_oracle_l3" --run "lwf_oracle λ6|lwf_oracle=$E/simplecil_lwf_oracle_l6" \
+  --run "joint_v3=$E/simplecil_joint_v3" --run "pretrained (no CIL)=$E/simplecil"
+```
