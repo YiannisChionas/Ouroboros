@@ -148,3 +148,17 @@ Added after the first results (lwf_v2_l1 was barely above finetuning). Steps for
    `models/task9.ckpt` exists; then run `simplecil_lwf_v2_l3.json` (section 6).
 4. In `results/analysis/cil_multidomain10/REPORT.md` add `lwf_v2_l3` as a column/row next to `lwf_v2_l1` in the
    average and per-domain tables, and in the SimpleCIL section. Numbers only.
+
+## 8. Backbone maps: finetuning vs joint (`analyze_backbone_map.py`)
+
+2D PCA maps of the backbones of all 8 CIL runs (checkpoints after tasks 2, 4, 7, 9) and the pretrained one, in
+weight space and in feature space, plus full-dimensional distances. No training. Needs about 10 GB of free RAM
+(all backbones are held in memory). Steps for the agent:
+
+1. `git pull`, then from the repo root, same env as above: `python src/analyze_backbone_map.py --root data`
+2. Check the output: one `... done` line for `pretrained` and for each run and task (33 in total). A
+   `MISSING, skipped: ...` line means that checkpoint is not there: report which ones, do not retrain anything.
+3. Outputs in `results/analysis/backbone_map/`: `weights.png`, `features.png`, `images.png`, `maps.md`, `maps.npz`.
+   The folder is gitignored, so add them explicitly:
+   `git add -f results/analysis/backbone_map/`, then commit and push.
+4. Report the tables of `maps.md`. Numbers only.
