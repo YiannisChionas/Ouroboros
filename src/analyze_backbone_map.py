@@ -180,6 +180,15 @@ def main():
         i, j = at[(a, t)], at[(b, t)]
         cos = torch.nn.functional.cosine_similarity(W[i] - W[0], W[j] - W[0], dim=0)
         lines.append(f"| {t + 1} | {(W[i] - W[j]).norm() / base:.4f} | {cos:.3f} | {cka(F[i], F[j]):.3f} |")
+    lines += ["", f"## Every run vs {b} (same number of tasks learned)", "",
+              "| Run | Tasks learned | Weights: distance / ‖θ_pre‖ | cos | Features: CKA |", "|---|---|---|---|---|"]
+    for t in [t for t in args.tasks if (b, t) in at]:
+        j = at[(b, t)]
+        lines.append(f"| pretrained | {t + 1} | {(W[0] - W[j]).norm() / base:.4f} | - | {cka(F[0], F[j]):.3f} |")
+        for i, (r, u) in enumerate(points):
+            if u == t and r != b:
+                cos = torch.nn.functional.cosine_similarity(W[i] - W[0], W[j] - W[0], dim=0)
+                lines.append(f"| {r} | {t + 1} | {(W[i] - W[j]).norm() / base:.4f} | {cos:.3f} | {cka(F[i], F[j]):.3f} |")
     if both:
         t = both[-1]
         i, j = at[(a, t)], at[(b, t)]

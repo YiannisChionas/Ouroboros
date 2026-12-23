@@ -161,4 +161,5 @@ weight space and in feature space, plus full-dimensional distances. No training.
 3. Outputs in `results/analysis/backbone_map/`: `weights.png`, `features.png`, `images.png`, `maps.md`, `maps.npz`.
    The folder is gitignored, so add them explicitly:
    `git add -f results/analysis/backbone_map/`, then commit and push.
-4. Report the tables of `maps.md`. Numbers only.
+4. Report the tables of `maps.md`, including "Every run vs joint_v3" (added 2026-12-23: if the committed `maps.md`
+   does not have it, rerun step 1; the other tables should come out the same). Numbers only.
