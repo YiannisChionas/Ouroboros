@@ -76,3 +76,31 @@ at ~800 img/s that is ~21 h.
 ```bash
 python src/pretrain_vit_small.py --data ~/data/inat500_256 --output-dir results/pretraining/smoke --max-per-class 5 --epochs 2 --batch-size 32 --micro-batch 32 --eval-every 1 --log-every 1
 ```
+
+## 6. ViT_Hydra4f_iNat500 (`pretrain_vit_hydra4f.py`)
+
+ViT-S/16 with 4 tokens and 4 heads on one shared backbone, from scratch on iNat-500. Each token always sees the image
+through its own filter (`src/datasets/token_filters.py`): full, colour (strong blur), shape (greyscale edges), texture
+(greyscale, shuffled 32-pixel tiles). All 4 are trained on every image with the ground truth; the loss is the plain
+mean of the 4 cross-entropies. Same data, recipe, checkpointing and resume as `pretrain_vit_small.py`. Steps for the agent:
+
+1. `git pull`, same `ouroboros` env and the same resized copy (`<iNat-500_256>`) as the ViT-S run. Free the 5070 Ti
+   first (e.g. Ollama: it caused the out-of-memory of the ViT-S run).
+2. Benchmark (1-2 minutes):
+   ```bash
+   python src/pretrain_vit_hydra4f.py --data <iNat-500_256> --output-dir results/pretraining/ViT_Hydra4f_iNat500 --num-workers 10 --benchmark
+   ```
+   The GPU number counts images with all 4 views done. Expected total time in hours = 60,000,000 / (img/s) / 3600
+   (300 epochs x 200k images); estimate from the ViT-S run: ~325 img/s, ~51 h. Peak memory should be close to the
+   ViT-S run (8.5 GiB). Report both numbers. If it is much slower than the estimate, report it before starting step 3.
+3. Train (same command without `--benchmark`):
+   ```bash
+   python src/pretrain_vit_hydra4f.py --data <iNat-500_256> --output-dir results/pretraining/ViT_Hydra4f_iNat500 --num-workers 10
+   ```
+   Stop with Ctrl+C (SIGINT, not a plain kill) and re-run the same command to resume. If it runs out of memory:
+   `--micro-batch 128`.
+4. Every 10 epochs the log has a `test` line with top-1 / top-5 of each head on its own view and of the average of
+   the 4 softmaxes. At the end: `vit_hydra4f_final.pth` in the output folder (gitignored: keep it, do not delete).
+5. Add a section "ViT_Hydra4f_iNat500" to `PRETRAINING_REPORT.md`: benchmark, interruptions, one table with the
+   `test` lines at epochs 50, 100, 150, 200, 250, 300 (reference: single-token ViT-S 71.36 / 88.15). Numbers only.
+   Commit and push the report.
