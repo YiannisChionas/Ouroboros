@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="335" viewBox="0 0 680 335" role="img"><title>LwF</title><desc>Schematic. Z starts only in the task 1 circle. After the new task, Z prime is either in the overlap (possibility A) or only in the task 2 circle (possibility B).</desc>
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#1a1a1a}.th{font-size:16px;font-weight:bold}.t{font-size:14px}.ts{font-size:12px;fill:#444}</style><rect width="680" height="335" fill="#ffffff"/>
+<text class="th" x="340" y="26" text-anchor="middle">LwF</text>
+<g transform="translate(10 172)">
+<text class="t" x="106" y="-110" text-anchor="middle">Initial state</text><text class="ts" x="50" y="-76" text-anchor="middle">Solves task 1</text><text class="ts" x="162" y="-76" text-anchor="middle">Solves task 2</text>
+<circle cx="70" cy="0" r="62" fill="none" stroke="#1a1a1a"/><circle cx="142" cy="0" r="62" fill="none" stroke="#1a1a1a"/>
+<circle cx="22" cy="-18" r="4.5" fill="#878787"/><text class="ts" x="33" y="-14">Z</text>
+</g>
+<g transform="translate(235 172)">
+<text class="t" x="106" y="-110" text-anchor="middle">Possibility A</text><text class="ts" x="50" y="-76" text-anchor="middle">Solves task 1</text><text class="ts" x="162" y="-76" text-anchor="middle">Solves task 2</text>
+<circle cx="70" cy="0" r="62" fill="none" stroke="#1a1a1a"/><circle cx="142" cy="0" r="62" fill="none" stroke="#1a1a1a"/>
+<circle cx="96" cy="0" r="4.5" fill="#1D9E75"/><text class="ts" x="107" y="4">Z′</text>
+</g>
+<g transform="translate(460 172)">
+<text class="t" x="106" y="-110" text-anchor="middle">Possibility B</text><text class="ts" x="50" y="-76" text-anchor="middle">Solves task 1</text><text class="ts" x="162" y="-76" text-anchor="middle">Solves task 2</text>
+<circle cx="70" cy="0" r="62" fill="none" stroke="#1a1a1a"/><circle cx="142" cy="0" r="62" fill="none" stroke="#1a1a1a"/>
+<rect x="146" y="-26" width="8" height="8" fill="#D85A30"/><text class="ts" x="162" y="-18">Z′</text>
+</g>
+<circle cx="130" cy="268" r="4.5" fill="#878787"/><text class="ts" x="141" y="272">Task 2 not learned yet</text>
+<circle cx="306" cy="268" r="4.5" fill="#1D9E75"/><text class="ts" x="317" y="272">Good for both</text>
+<rect x="436" y="264" width="8" height="8" fill="#D85A30"/><text class="ts" x="450" y="272">Forgot task 1</text>
+<text class="ts" x="340" y="297" text-anchor="middle">Positions are drawn by hand, not measured.</text>
+</svg>
