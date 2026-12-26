@@ -223,3 +223,45 @@ python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain1
 Check: `SimpleCIL on token <k> (<name>)` with the right name, ten `Stored 10 prototypes` lines, the matrices. Report in
 the same section: average TAw / TAg after task 9 of the four, next to the baseline `simplecil.json` (plain ViT-S), and
 one per-domain table.
+
+## 10. `lwf_hydra_v17` with λ=3 and λ=6, then SimpleCIL on the `full` token
+
+`git pull` first. Same env and order rules as section 9 (one run at a time per GPU). Report numbers only.
+
+### A. CIL runs
+
+```
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v17_l3.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v17_l6.json
+```
+
+Only λ differs from `lwf_hydra_v17_l1` (about 9 h each). Same checks as section 9B; resume as in section 5. Do not
+delete `models/`.
+
+### B. SimpleCIL on the trained backbones, `full` token (after both runs of A have finished)
+
+Approach `simplecil_v4`: `simplecil_v3` on the backbone of a run's `models/task9.ckpt` (its CIL heads are ignored). It
+uses the `full` token only, i.e. plain images. The two λ=1 runs are included so that all λ compare; their checkpoints are
+already on this PC. No training, about as long as the runs of section 9C.
+
+```
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_lwf_hydra_v17_full_l1.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_lwf_hydra_v17_l1.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_lwf_hydra_v17_l3.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_lwf_hydra_v17_l6.json
+```
+
+Check: `Loaded backbone (150 tensors) from results/.../<run>/10/models/task9.ckpt` with the right run,
+`SimpleCIL on token 0 (full)`, ten `Stored 10 prototypes` lines, the matrices, `Done!`.
+
+### Report
+
+In `results/analysis/cil_multidomain10/REPORT.md`, section "ViT_Hydra4f":
+1. Average TAw / TAg after task 9 and average forgetting (from the `forg_*` matrices) of `lwf_hydra_v17` for λ = 1, 3, 6,
+   both for the average of the heads and for the `full` head alone, next to `lwf_v2` with the same λ.
+2. Per-domain TAw / TAg after task 9 and the per-head table after task 9 (as in section 9B) for λ=3 and λ=6.
+3. SimpleCIL: average TAw / TAg of the four backbones above, next to `simplecil_full` (before CIL) and
+   `simplecil_lwf_v2_l1` / `_l3` / `_l6` (plain ViT-S).
+
+Copy the logs and matrices (without `models/`) to `experiment_results/local_hydra4f_cil_challenge/<run>/` as before, then
+commit and push.
