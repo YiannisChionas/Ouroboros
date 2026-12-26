@@ -179,6 +179,8 @@ python src/analyze_hydra4f_tokens.py --inat C:/Users/yiann/data/iNat-500_256 --m
 Check: two lines `... images done` (50000 for iNat-500, 10000 for multidomain10), and in `tokens.md` the head accuracies
 must be those of the pretraining log at epoch 300 (full 75.12, colour 48.75, shape 45.96, texture 57.71, average 72.97;
 differences of a few hundredths are fine). If they differ more, stop and report.
+(2026-12-26: the first run failed this check because of two bugs in the script, now fixed, see
+`results/analysis/hydra4f_tokens/ISSUE.md`. Rerun step A: all its tables change, not only the head accuracies.)
 Then `git add -f results/analysis/hydra4f_tokens/`, commit, push, and go on with B without waiting.
 
 ### B. CIL runs, λ=1

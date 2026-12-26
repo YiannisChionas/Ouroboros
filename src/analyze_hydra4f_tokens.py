@@ -66,8 +66,9 @@ def collect(hydra, single, dataset, per_class, args, device, heads):
             keep.append(seen[c] <= per_class)
         keep = torch.tensor(keep)
         images = images.to(device, non_blocking=True)
+        # outside autocast, as in the pretraining: bf16 convolutions distort the colour and shape filters
+        views = [token_view(images, k, training=False) for k in range(K)]
         with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == 'cuda'):
-            views = [token_view(images, k, training=False) for k in range(K)]
             layers = [token_layers(hydra, v, k) for k, v in enumerate(views)]
             if heads:
                 probs.append(torch.stack([hydra.heads[k](z[-1]) for k, z in enumerate(layers)]).float().softmax(-1).cpu())
@@ -135,7 +136,8 @@ def head_stats(probs, y):
     m = torch.stack([margins(p, y)[0] for p in probs])          # [K, N]
     wrong = torch.stack([margins(p, y)[1] for p in probs])
     mF, jF = margins(F_, y)
-    ok, okF = m > 0, mF > 0
+    # top-1 as in the pretraining log; margin > 0 would count the ties of the bf16 logits as wrong
+    ok, okF = probs.topk(5).indices[..., 0] == y, F_.topk(5).indices[..., 0] == y
     q = ok.double().mean(1)
     both = lambda a, b: (a & b).double().mean().item()
     N = ok.sum(0)
@@ -205,7 +207,7 @@ def main():
     ap.add_argument('--inat', required=True, help='iNat-500 folder used for the pretraining (test.txt)')
     ap.add_argument('--multidomain', default='data', help='multidomain10 folder (test.txt)')
     ap.add_argument('--per-class', type=int, default=20, help='iNat-500 images per class for the distances')
-    ap.add_argument('--batch-size', type=int, default=128)
+    ap.add_argument('--batch-size', type=int, default=256)
     ap.add_argument('--num-workers', type=int, default=8)
     ap.add_argument('--out', default='results/analysis/hydra4f_tokens')
     args = ap.parse_args()

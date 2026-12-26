@@ -44,3 +44,19 @@ head-accuracy check and may still be useful), but the "Heads on iNat-500 test" n
 not be trusted/reported until this is understood -- they may indicate a real bug in either script's forward
 pass, or might just be batch-size-dependent bf16 noise. Next step: re-run `analyze_hydra4f_tokens.py` with
 `--batch-size 256` to isolate whether that alone closes the gap.
+
+## Cause and fix (2026-12-26)
+
+Two bugs in `analyze_hydra4f_tokens.py`. The checkpoint and the pretraining script are fine; batch size is not the cause.
+
+1. **Filters inside autocast** (`colour`, `shape`). The script called `token_view` inside the bf16 autocast block, the
+   pretraining calls it before the block, in float32. Autocast runs the convolutions of the blur and Sobel filters in
+   bf16. Error of the filtered image relative to its signal, measured on CPU autocast: `full` and `texture` 0 (no
+   convolution), `colour` 0.3-3%, `shape` 2-38% (largest on low-contrast images).
+2. **Ties counted as wrong** (all heads). Correct was `margin > 0`; bf16 logits often tie at the top, and the pretraining
+   uses `topk`. Simulated bf16 logits: 0.07-0.28 points lower accuracy with `margin > 0`, 0.01 with `topk`.
+
+Fixed: filters before the autocast block, correct = `topk` as in the pretraining, default batch size 256 as there.
+Bug 1 also affects the distance and CKA tables (every pair with `colour` or `shape`, and "filters only"), so the current
+`tokens.md` / `tokens.json` are not valid and step A must be rerun. The CIL code (`lwf_hydra_v17`, `simplecil_v3`)
+runs without autocast and is not affected.
