@@ -60,3 +60,17 @@ Fixed: filters before the autocast block, correct = `topk` as in the pretraining
 Bug 1 also affects the distance and CKA tables (every pair with `colour` or `shape`, and "filters only"), so the current
 `tokens.md` / `tokens.json` are not valid and step A must be rerun. The CIL code (`lwf_hydra_v17`, `simplecil_v3`)
 runs without autocast and is not affected.
+
+## Verified fixed (2026-12-27)
+
+Reran step A after the fix. Head accuracies now match the pretraining log within "a few hundredths":
+
+| Head | Pretraining log | `tokens.md` (after fix) | Diff |
+|---|---|---|---|
+| full | 75.12 | 75.15 | +0.03 |
+| colour | 48.75 | 48.74 | -0.01 |
+| shape | 45.96 | 45.97 | +0.01 |
+| texture | 57.71 | 57.70 | -0.01 |
+| average | 72.97 | 72.97 | 0.00 |
+
+`tokens.md` / `tokens.json` committed with the corrected numbers. Proceeding with step B.
