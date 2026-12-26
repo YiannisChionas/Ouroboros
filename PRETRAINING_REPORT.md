@@ -126,9 +126,10 @@ shuffled 32px tiles). All 4 trained on every image with the ground truth, loss =
 ```
 python src/pretrain_vit_hydra4f.py --data <iNat-500_256> --output-dir results/pretraining/ViT_Hydra4f_iNat500 --num-workers 10 --benchmark
 ```
-- GPU training step alone (all 4 views): **324 img/s**, peak memory **8.7 GiB** -- both close to the plain
-  ViT-S run (325 img/s, 8.5 GiB), as expected for one backbone doing 4x the forward/backward work per image at
-  roughly the same total FLOPs budget per step.
+- GPU training step alone (all 4 views): **324 img/s**, peak memory **8.7 GiB**. The plain ViT-S run measured
+  1410 img/s and 8.5 GiB: 4.35x slower, as expected for 4 passes per image; the memory is the same because the views
+  run one after the other. (Corrected 2026-12-26: 325 img/s was the estimate for this run in PRETRAINING.md, not the
+  speed of the plain ViT-S.)
 - Dataloader alone: **132 img/s at 10 workers** -- far below the GPU number, unlike the plain ViT-S run where
   the dataloader was comfortably ahead. See below; this number was misleading in two different ways before the
   real bottleneck was found.

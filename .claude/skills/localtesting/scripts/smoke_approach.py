@@ -26,6 +26,7 @@ from networks.distil_network_hydra import LLL_Net_Hydra  # noqa: E402
 from networks.distil_network_hydra_v2 import LLL_Net_Hydra_v2  # noqa: E402
 from networks.distil_network_hydra_v3 import LLL_Net_Hydra_v3  # noqa: E402
 from networks.distil_network_vit_hydra import LLL_Net_VitHydra  # noqa: E402
+from networks.distil_network_vit_hydra_views import LLL_Net_VitHydraViews  # noqa: E402
 from networks.distil_network_cls_only import LLL_Net_Cls_Only  # noqa: E402
 
 
@@ -54,6 +55,8 @@ def build_network(args):
     set_model_head_var(init)
     if args.get('vit_hydra'):
         return LLL_Net_VitHydra(init, None)
+    if args.get('vit_hydra_views'):
+        return LLL_Net_VitHydraViews(init, None)
     for flag, cls in (('hydra_v3', LLL_Net_Hydra_v3), ('hydra_v2', LLL_Net_Hydra_v2), ('hydra', LLL_Net_Hydra)):
         if args.get(flag):
             return cls(init, None)

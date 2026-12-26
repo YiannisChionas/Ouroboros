@@ -43,3 +43,9 @@ class VisionTransformerHydraViews(VisionTransformer):
 def vit_hydra4_small_patch16_224(num_classes=1000, drop_path_rate=0.0, **kwargs):
     return VisionTransformerHydraViews(num_tokens=4, img_size=224, patch_size=16, embed_dim=384, depth=12,
                                        num_heads=6, num_classes=num_classes, drop_path_rate=drop_path_rate, **kwargs)
+
+
+def vit_hydra4_small_patch16_224_cil(pretrained=False, **kwargs):
+    """CIL backbone, no drop path. LLL_Net_VitHydraViews loads the weights (approach_args.backbone_weights)."""
+    assert not pretrained, 'ViT_Hydra4f weights are loaded via approach_args.backbone_weights'
+    return vit_hydra4_small_patch16_224(drop_path_rate=0.0, **kwargs)

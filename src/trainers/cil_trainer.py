@@ -15,6 +15,7 @@ from networks.distil_network_hydra import LLL_Net_Hydra
 from networks.distil_network_hydra_v2 import LLL_Net_Hydra_v2
 from networks.distil_network_hydra_v3 import LLL_Net_Hydra_v3
 from networks.distil_network_vit_hydra import LLL_Net_VitHydra
+from networks.distil_network_vit_hydra_views import LLL_Net_VitHydraViews
 from networks.distil_network_cls_only import LLL_Net_Cls_Only
 from approach.incremental_learning import Incremental_Learning_Approach
 from networks import tvmodels, timmmodels, set_model_head_var
@@ -91,6 +92,8 @@ def train(args):
     utils.seed_everything(seed=args['seed'])
     if args.get('vit_hydra', False):
         net = LLL_Net_VitHydra(init_model, args['approach_args'].get('backbone_weights'))
+    elif args.get('vit_hydra_views', False):
+        net = LLL_Net_VitHydraViews(init_model, args['approach_args'].get('backbone_weights'))
     elif args.get('hydra_v3', False):
         net = LLL_Net_Hydra_v3(init_model, args['approach_args'].get('mlp_weights'))
     elif args.get('hydra_v2', False):

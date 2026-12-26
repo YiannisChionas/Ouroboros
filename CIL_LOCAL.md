@@ -163,3 +163,61 @@ weight space and in feature space, plus full-dimensional distances. No training.
    `git add -f results/analysis/backbone_map/`, then commit and push.
 4. Report the tables of `maps.md`, including "Every run vs joint_v3" (added 2026-12-23: if the committed `maps.md`
    does not have it, rerun step 1; the other tables should come out the same). Numbers only.
+
+## 9. ViT_Hydra4f: token distance, then CIL with λ=1
+
+Needs `results/pretraining/ViT_Hydra4f_iNat500/vit_hydra4f_final.pth` (from the pretraining run on this PC) and the
+iNat-500 256px copy used for it. Same env as above, from the repo root, after `git pull`. Run in this order, one at a
+time. Report numbers only; commit and push after each of the steps A, B and C.
+
+### A. Token distance (no training, minutes)
+
+```
+python src/analyze_hydra4f_tokens.py --inat C:/Users/yiann/data/iNat-500_256 --multidomain data --num-workers 4
+```
+
+Check: two lines `... images done` (50000 for iNat-500, 10000 for multidomain10), and in `tokens.md` the head accuracies
+must be those of the pretraining log at epoch 300 (full 75.12, colour 48.75, shape 45.96, texture 57.71, average 72.97;
+differences of a few hundredths are fine). If they differ more, stop and report.
+Then `git add -f results/analysis/hydra4f_tokens/`, commit, push, and go on with B without waiting.
+
+### B. CIL runs, λ=1
+
+| Config (`configs/vit_hydra4f_inat500/multidomain10/`) | What it is |
+|---|---|
+| `lwf_hydra_v17_l1.json` | LwF-Hydra: every token on its own filter, each head with CE + 1 x KD from its own old head; answer = average of the 4 heads |
+| `lwf_hydra_v17_full_l1.json` | LwF on the `full` token only (`"tokens": ["full"]`): the same code and backbone, plain images, no other heads |
+
+```
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v17_l1.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v17_full_l1.json
+```
+
+Recipe of `lwf_v2_l1` (section 3). The first run makes 4 passes per image: note the `time=` of its first epochs and the
+estimated total, and report it if it is above 2 days. Resume as in section 5 (`--start-at-task 3`, `5` or `8`).
+
+Check: `Loaded vit-hydra-views backbone weights from ...`, ten `>>> Test on task` blocks, the four matrices, `Done!`, no
+traceback in `stderr-*.txt`. Do not delete `models/`: the checkpoints are needed later.
+
+Report in `results/analysis/cil_multidomain10/REPORT.md`, new section "ViT_Hydra4f (λ=1)":
+1. Average TAw / TAg after task 9 and average forgetting of both runs, next to `lwf_v2_l1` (plain ViT-S backbone).
+2. Per-domain TAw / TAg after task 9 of both runs, and the accuracy right after learning each domain.
+3. For `lwf_hydra_v17_l1`, from the ten lines `task  d TAw / TAg softmax over all classes / TAg softmax per task: ...`
+   printed after task 9: a table with the mean over the ten domains of the 3 numbers, for `full`, `colour`, `shape`,
+   `texture` and `average`. The same table after task 1 (mean of its two lines).
+
+### C. SimpleCIL, one token at a time (last)
+
+Approach `simplecil_v3` on the pretrained backbone (before CIL): class means of the feature of one token, which sees the
+images through its own filter. No training, no linear heads.
+
+```
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_full.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_colour.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_shape.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/simplecil_texture.json
+```
+
+Check: `SimpleCIL on token <k> (<name>)` with the right name, ten `Stored 10 prototypes` lines, the matrices. Report in
+the same section: average TAw / TAg after task 9 of the four, next to the baseline `simplecil.json` (plain ViT-S), and
+one per-domain table.
