@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="335" viewBox="0 0 680 335" role="img"><title>LwF-Hydra</title><desc>Schematic. Eight feature sets start in task 1, one already in the overlap. In possibility A, Z1 prime and four others are in the overlap and three are outside. In possibility B, Z1 prime is also outside, leaving four in the overlap and four outside.</desc>
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#1a1a1a}.th{font-size:16px;font-weight:bold}.t{font-size:14px}.ts{font-size:12px;fill:#444}</style><rect width="680" height="335" fill="#ffffff"/>
+<text class="th" x="340" y="26" text-anchor="middle">LwF-Hydra</text>
+<g transform="translate(10 172)">
+<text class="t" x="106" y="-110" text-anchor="middle">Initial state</text><text class="ts" x="50" y="-76" text-anchor="middle">Solves task 1</text><text class="ts" x="162" y="-76" text-anchor="middle">Solves task 2</text>
+<circle cx="70" cy="0" r="62" fill="none" stroke="#1a1a1a"/><circle cx="142" cy="0" r="62" fill="none" stroke="#1a1a1a"/>
+<g fill="#878787"><circle cx="22" cy="-18" r="4.5"/><circle cx="22" cy="4" r="4.5"/><circle cx="26" cy="26" r="4.5"/><circle cx="54" cy="-38" r="4.5"/><circle cx="54" cy="-13" r="4.5"/><circle cx="54" cy="12" r="4.5"/><circle cx="54" cy="38" r="4.5"/></g>
+<circle cx="98" cy="0" r="4.5" fill="#1D9E75"/>
+<circle cx="22" cy="-18" r="8" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<text class="ts" x="33" y="-14">Z₁</text><text class="ts" x="29" y="8">Z₃</text><text class="ts" x="33" y="30">Z₅</text><text class="ts" x="61" y="-34">Z₂</text><text class="ts" x="61" y="-9">Z₄</text><text class="ts" x="61" y="16">Z₆</text><text class="ts" x="61" y="42">Z₇</text><text class="ts" x="106" y="4">Z₈</text>
+</g>
+<g transform="translate(235 172)">
+<text class="t" x="106" y="-110" text-anchor="middle">Possibility A</text><text class="ts" x="50" y="-76" text-anchor="middle">Solves task 1</text><text class="ts" x="162" y="-76" text-anchor="middle">Solves task 2</text>
+<circle cx="70" cy="0" r="62" fill="none" stroke="#1a1a1a"/><circle cx="142" cy="0" r="62" fill="none" stroke="#1a1a1a"/>
+<g fill="#1D9E75"><circle cx="94" cy="-30" r="4.5"/><circle cx="94" cy="-15" r="4.5"/><circle cx="96" cy="0" r="4.5"/><circle cx="94" cy="15" r="4.5"/><circle cx="94" cy="30" r="4.5"/></g>
+<circle cx="96" cy="0" r="8" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<text class="ts" x="101" y="-26">Z₂′</text><text class="ts" x="101" y="-11">Z₅′</text><text class="ts" x="107" y="4">Z₁′</text><text class="ts" x="101" y="19">Z₃′</text><text class="ts" x="101" y="34">Z₈′</text>
+<g fill="#D85A30"><rect x="150" y="-3" width="8" height="8"/><rect x="146" y="18" width="8" height="8"/><rect x="138" y="39" width="8" height="8"/></g>
+<text class="ts" x="163" y="5">Z₄′</text><text class="ts" x="159" y="26">Z₆′</text><text class="ts" x="151" y="47">Z₇′</text>
+</g>
+<g transform="translate(460 172)">
+<text class="t" x="106" y="-110" text-anchor="middle">Possibility B</text><text class="ts" x="50" y="-76" text-anchor="middle">Solves task 1</text><text class="ts" x="162" y="-76" text-anchor="middle">Solves task 2</text>
+<circle cx="70" cy="0" r="62" fill="none" stroke="#1a1a1a"/><circle cx="142" cy="0" r="62" fill="none" stroke="#1a1a1a"/>
+<g fill="#1D9E75"><circle cx="94" cy="-30" r="4.5"/><circle cx="94" cy="-15" r="4.5"/><circle cx="94" cy="15" r="4.5"/><circle cx="94" cy="30" r="4.5"/></g>
+<text class="ts" x="101" y="-26">Z₂′</text><text class="ts" x="101" y="-11">Z₅′</text><text class="ts" x="101" y="19">Z₃′</text><text class="ts" x="101" y="34">Z₈′</text>
+<g fill="#D85A30"><rect x="146" y="-26" width="8" height="8"/><rect x="150" y="-3" width="8" height="8"/><rect x="146" y="18" width="8" height="8"/><rect x="138" y="39" width="8" height="8"/></g>
+<circle cx="150" cy="-22" r="8" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<text class="ts" x="162" y="-18">Z₁′</text><text class="ts" x="163" y="5">Z₄′</text><text class="ts" x="159" y="26">Z₆′</text><text class="ts" x="151" y="47">Z₇′</text>
+</g>
+<circle cx="50" cy="268" r="4.5" fill="#878787"/><text class="ts" x="61" y="272">Task 2 not learned yet</text>
+<circle cx="216" cy="268" r="4.5" fill="#1D9E75"/><text class="ts" x="227" y="272">Good for both</text>
+<rect x="332" y="264" width="8" height="8" fill="#D85A30"/><text class="ts" x="346" y="272">Forgot task 1</text>
+<circle cx="458" cy="268" r="8" fill="none" stroke="#1a1a1a" stroke-width="1.5"/><text class="ts" x="472" y="272">Same spots as Z in LwF</text>
+<text class="ts" x="340" y="297" text-anchor="middle">Positions are drawn by hand, not measured.</text>
+</svg>
