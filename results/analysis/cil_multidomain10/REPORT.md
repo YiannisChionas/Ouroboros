@@ -225,15 +225,28 @@ T 2), compared to that plain-ViT-S run:
 | Run | Avg TAw | Avg TAg | Avg forg TAw | Avg forg TAg |
 |---|---|---|---|---|
 | lwf_v2_l1 | 60.64% | 39.59% | 16.9% | 28.8% |
-| lwf_hydra_v17_full_l1 | 59.49% | 39.11% | -- | -- |
-| **lwf_hydra_v17_l1** | **64.28%** | **42.05%** | **31.3%** | **31.3%** |
+| lwf_hydra_v17_full_l1 | 59.49% | 39.11% | 18.8% | 32.0% |
+| lwf_hydra_v17_l1, its `full` head | 62.95% | **42.69%** | 16.0% | 30.7% |
+| **lwf_hydra_v17_l1** (average of the 4 heads) | **64.28%** | 42.05% | **15.4%** | 31.3% |
 
-`lwf_hydra_v17_full_l1` (same architecture, single token, no multi-head training) lands almost exactly on
-`lwf_v2_l1` -- the architecture alone isn't the source of any difference. `lwf_hydra_v17_l1` (the real 4-head
-run, "average" column) beats `lwf_v2_l1` on both accuracy metrics (+3.6 TAw, +2.5 TAg), but at the cost of
-**more** forgetting on TAw (31.3% vs 16.9%) and about the same on TAg (31.3% vs 28.8%) -- it ends up more
-accurate overall despite forgetting more, i.e. it starts from a higher peak after each task and/or recovers
-better on the domains it does well on.
+Forgetting = mean over the first 9 domains of (best earlier accuracy - accuracy after task 9), from the logs in
+`experiment_results/local_hydra4f_cil_challenge/`.
+
+`lwf_hydra_v17_full_l1` (same backbone, `full` token only) lands close to `lwf_v2_l1` (-1.15 TAw, -0.48 TAg), so
+the Hydra4f backbone alone is not the source of the gain. `lwf_hydra_v17_l1` beats `lwf_v2_l1` on both accuracies
+(+3.64 TAw, +2.46 TAg), with less forgetting on TAw (15.4% vs 16.9%) and more on TAg (31.3% vs 28.8%).
+
+Where the difference to `lwf_v2_l1` comes from:
+
+| Step | TAw | TAg |
+|---|---|---|
+| Hydra4f backbone (`lwf_hydra_v17_full_l1` - `lwf_v2_l1`) | -1.15 | -0.48 |
+| Training on the 4 views with KD on each head (`full` head of v17 - `lwf_hydra_v17_full_l1`) | +3.46 | +3.58 |
+| Averaging the heads (average - `full` head of v17) | +1.33 | -0.64 |
+| Total | +3.64 | +2.46 |
+
+Plain `lwf_v2` with a higher lambda reaches 64.15 / 42.24 (lambda 3) and 66.97 / 42.78 (lambda 6) TAw / TAg;
+`lwf_hydra_v17` has only been run with lambda 1. All runs are one seed (see "Run-to-run noise").
 
 ### Per-domain accuracy after task 9, and right after learning each domain
 
@@ -253,10 +266,8 @@ yet) for both runs:
 | 8 | GTSRB_subset | 94.0% / 89.9% | 98.3% / 97.4% | 96.8% | 98.8% |
 | 9 | Buildings_subset | 56.8% / 24.3% | 61.0% / 31.1% | 56.8% | 61.0% |
 
-`lwf_hydra_v17_l1` beats `lwf_v2_l1` right after learning on 8 of 10 domains (ties don't apply; only HEST and
-Fashion go the other way, both narrowly) -- the 4-view ensemble gives a better peak, consistent with the
-SimpleCIL-per-token results showing `full` alone already matches the plain backbone and the other 3 views add
-information the average can use.
+`lwf_hydra_v17_l1` is higher than `lwf_v2_l1` right after learning on 9 of 10 domains (all except Fashion; HEST by
+only 0.3 points): mean 78.13% vs 75.82% TAw.
 
 ### Per-head breakdown (mean over the 10 domains), after task 1 and after task 9
 
@@ -282,9 +293,33 @@ From the `task d TAw / TAg softmax over all classes / TAg softmax per task` line
 | texture | 55.84 | 31.80 | 30.04 |
 | average | 64.28 | 42.05 | 41.71 |
 
-The ranking among heads stays the same at both points (full > colour approx texture > shape for TAw; full is
-always the strongest on every metric), but `average` beats every individual head on TAw and (after task 9) on
-both TAg variants too -- ensembling the 4 degraded-view heads recovers more than the best single head alone,
-and the gap between `average` and `full` grows from task 1 to task 9 (TAw +1.6 -> +1.3, TAg-per-task -0.1 ->
-+2.4), i.e. the ensemble's advantage over the best individual head becomes more pronounced as more tasks
-accumulate and forgetting sets in on the individual heads.
+`full` is the strongest single head on every metric at both points.
+
+- **TAw:** the average is above `full` after every task from task 1 on (+1.6 after task 1, +1.3 after task 9).
+- **TAg, softmax over all classes (the reported TAg):** the average is below `full` after every task from task 1 on
+  (-3.9 after task 1, -0.6 after task 9).
+- **TAg, softmax per task:** the average is about equal to `full` after task 1 (-0.1) and above it after task 9
+  (+2.4), but 41.71 is still below the 42.69 of `full` with the softmax over all classes.
+
+### SimpleCIL on the pretrained backbone, one token at a time
+
+`simplecil_v3`: class means of one token with its own filter, no training. Same protocol as the plain ViT-S
+SimpleCIL baseline.
+
+| Token | Avg TAw | Avg TAg |
+|---|---|---|
+| **full** | **60.24%** | **59.13%** |
+| colour | 56.51% | 53.90% |
+| texture | 54.18% | 52.17% |
+| shape | 53.22% | 50.38% |
+| plain ViT-S (reference) | 58.91% | 57.54% |
+
+TAw per domain:
+
+| Token | HEST | Galaxy | Food | Chest | RESISC | Fashion | Fish | Plant | GTSRB | Build |
+|---|---|---|---|---|---|---|---|---|---|---|
+| full | 56.3 | 29.6 | 68.8 | 18.1 | 85.3 | 82.5 | 58.4 | 94.1 | 69.7 | 39.6 |
+| colour | 42.2 | 27.3 | 56.5 | 15.9 | 81.6 | 80.9 | 48.6 | 87.3 | 85.3 | 39.5 |
+| shape | 45.8 | 31.2 | 54.4 | 18.7 | 80.3 | 54.2 | 55.6 | 87.4 | 67.2 | 37.4 |
+| texture | 57.1 | 26.4 | 58.1 | 17.2 | 83.1 | 58.9 | 56.3 | 88.0 | 60.1 | 36.6 |
+| plain ViT-S | 57.1 | 25.8 | 68.4 | 17.4 | 83.9 | 80.5 | 58.6 | 94.1 | 62.4 | 40.9 |
