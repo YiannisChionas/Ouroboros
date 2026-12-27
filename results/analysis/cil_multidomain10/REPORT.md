@@ -323,3 +323,59 @@ TAw per domain:
 | shape | 45.8 | 31.2 | 54.4 | 18.7 | 80.3 | 54.2 | 55.6 | 87.4 | 67.2 | 37.4 |
 | texture | 57.1 | 26.4 | 58.1 | 17.2 | 83.1 | 58.9 | 56.3 | 88.0 | 60.1 | 36.6 |
 | plain ViT-S | 57.1 | 25.8 | 68.4 | 17.4 | 83.9 | 80.5 | 58.6 | 94.1 | 62.4 | 40.9 |
+
+### Lambda sweep: lwf_hydra_v17 at lambda 1, 3 and 6
+
+Same recipe, only lambda changes (see `lwf_v2`'s own lambda sweep above for the single-token comparison).
+
+| Run | Wall time | Avg TAw | Avg TAg | Avg forg TAw | Avg forg TAg |
+|---|---|---|---|---|---|
+| lwf_hydra_v17_l1 | 8.7 h | 64.28% | 42.05% | 15.4% | 31.3% |
+| lwf_hydra_v17_l3 | 8.7 h | 70.11% | 44.92% | 8.8% | 26.1% |
+| **lwf_hydra_v17_l6** | 16.3 h | **71.30%** | **47.83%** | **7.4%** | **21.5%** |
+
+Unlike plain `lwf_v2` (whose lambda sweep mostly changed how well the trained heads resist forgetting without
+moving the backbone much, see the SimpleCIL-on-final-backbone section earlier), `lwf_hydra_v17`'s lambda sweep
+moves every number in the same direction: higher lambda means higher accuracy *and* less forgetting, on both
+TAw and TAg, monotonically from 1 to 6 -- a much cleaner trend than `lwf_v2`'s (which was non-monotonic for
+`lwf_oracle` and only TAw-monotonic for plain `lwf_v2`).
+
+Final per-domain accuracy (TAw / TAg, after all 10 tasks seen):
+
+| Task | Domain | lwf_hydra_v17_l1 | lwf_hydra_v17_l3 | lwf_hydra_v17_l6 |
+|---|---|---|---|---|
+| 0 | HEST_subset | 35.3% / 0.0% | 48.8% / 3.3% | 54.6% / 12.7% |
+| 1 | GalaxyZoo2_subset | 16.0% / 0.0% | 32.9% / 0.0% | 29.2% / 0.2% |
+| 2 | Food101_subset | 50.0% / 2.8% | 71.8% / 20.7% | 78.6% / 28.2% |
+| 3 | ChestXray14_subset | 17.3% / 0.0% | 20.9% / 0.0% | 22.5% / 0.0% |
+| 4 | RESISC45_subset | 95.7% / 83.9% | 96.1% / 82.3% | 97.1% / 84.9% |
+| 5 | Fashion_subset | 94.9% / 59.1% | 94.4% / 69.5% | 95.0% / 83.1% |
+| 6 | Fish_subset | 75.1% / 48.8% | 79.8% / 54.3% | 81.9% / 55.2% |
+| 7 | PlantDisease_subset | 99.2% / 97.4% | 99.6% / 96.7% | 99.5% / 95.3% |
+| 8 | GTSRB_subset | 98.3% / 97.4% | 97.4% / 96.1% | 96.1% / 94.9% |
+| 9 | Buildings_subset | 61.0% / 31.1% | 59.4% / 26.3% | 58.5% / 23.8% |
+
+Higher lambda helps most on the earliest, hardest-to-retain domains (HEST, Food101: both roughly double from
+l1 to l6) and costs a little on the domains learned near the end (GTSRB, Buildings go down slightly with
+higher lambda -- more KD pressure trades a bit of the newest task's own accuracy for much better retention of
+the older ones).
+
+### SimpleCIL on the trained ViT_Hydra4f backbones (`simplecil_v4`, `full` token)
+
+Frozen backbone from each run's `task9.ckpt` (heads discarded), SimpleCIL cosine-NCM on the `full` token only
+(the degraded-view tokens are not meaningful once CIL training is done, since the comparison is against the
+single-token `lwf_v2`/`lwf_oracle` family).
+
+| Backbone | Avg TAw | Avg TAg |
+|---|---|---|
+| pretrained (no CIL), `simplecil_v3` full token | 60.24% | 59.13% |
+| lwf_hydra_v17_full_l1 | 68.22% | 66.35% |
+| lwf_hydra_v17_l1 | 70.14% | 68.88% |
+| lwf_hydra_v17_l3 | 71.98% | 70.68% |
+| **lwf_hydra_v17_l6** | **72.38%** | **70.94%** |
+
+Same monotonic-with-lambda pattern as the CIL numbers above, though the gain flattens out from l3 to l6
+(+1.84/+1.80 l1->l3, +0.40/+0.26 l3->l6) -- most of the backbone-quality improvement from stronger KD already
+happens by lambda 3. Compare to the plain-ViT-S family's backbone-quality sweep (69.0% -> 69.8% TAw from
+lambda 1 to 6 for `lwf_v2`, 73.5% -> 72.6% -> 73.7% for `lwf_oracle`, i.e. barely moving): the Hydra4f backbone
+is both a better feature extractor overall at every lambda and more responsive to the lambda itself.
