@@ -265,3 +265,37 @@ In `results/analysis/cil_multidomain10/REPORT.md`, section "ViT_Hydra4f":
 
 Copy the logs and matrices (without `models/`) to `experiment_results/local_hydra4f_cil_challenge/<run>/` as before, then
 commit and push.
+
+## 11. ViT-Hydra with one token and in the oracle setting, λ=6
+
+`git pull` first. Same env and order rules as section 9 (one run at a time per GPU). Report numbers only.
+
+Purpose: how much the 4 tokens add when the KD uses the new images (normal LwF) and when it uses the old images (oracle).
+All four runs start from the same ViT-Hydra checkpoint, λ=6:
+
+| | KD on the new task's images | KD on the old tasks' images (oracle) |
+|---|---|---|
+| `full` token only | `lwf_hydra_v17_full_l6` | `lwf_hydra_v18_full_l6` |
+| 4 tokens | `lwf_hydra_v17_l6` (done, section 10) | `lwf_hydra_v18_l6` |
+
+`lwf_hydra_v18` = `lwf_hydra_v17` with the KD images of `lwf_oracle` (random batch of the old tasks' train images every
+step, no old labels).
+
+```
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v17_full_l6.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v18_full_l6.json
+python src/main_incremental.py --config configs/vit_hydra4f_inat500/multidomain10/lwf_hydra_v18_l6.json
+```
+
+Time: `lwf_hydra_v17_full_l1` took 4.7 h and `lwf_hydra_v17_l1` 8.7 h; the oracle runs process twice as many images per
+step, so expect up to about twice that for the same number of tokens. Resume as in section 5 (`--start-at-task 3`, `5` or
+`8`); the oracle runs also need their `oracle_progress/` folder for it. Same checks as section 9B; do not delete `models/`.
+
+Report in `results/analysis/cil_multidomain10/REPORT.md`, section "ViT_Hydra4f":
+1. Average TAw / TAg after task 9 and average forgetting (from the `forg_*` matrices) of the four runs, next to `lwf_v2_l6`
+   and `lwf_oracle_l6` (plain ViT-S). For the 4-token runs give both the average of the heads and the `full` head alone.
+2. The differences "4 tokens - `full` token only", once for the new-image column and once for the oracle column.
+3. Per-domain TAw / TAg after task 9 of the three new runs, and the per-head table after task 9 of `lwf_hydra_v18_l6`.
+
+Copy the logs and matrices (without `models/` and `oracle_progress/`) to
+`experiment_results/local_hydra4f_cil_challenge/<run>/`, then commit and push the logs and the report together.
