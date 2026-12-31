@@ -299,3 +299,22 @@ Report in `results/analysis/cil_multidomain10/REPORT.md`, section "ViT_Hydra4f":
 
 Copy the logs and matrices (without `models/` and `oracle_progress/`) to
 `experiment_results/local_hydra4f_cil_challenge/<run>/`, then commit and push the logs and the report together.
+
+## 12. Frozen task picker (`analyze_task_picker.py`)
+
+`git pull` first. Same env as section 9. No training: it reads the final checkpoints (`models/task9.ckpt`) of the finished
+runs, so it can run between two trainings, not next to one on the same GPU. Report numbers only.
+
+Purpose: the pretrained backbone, never trained on the tasks, picks the task (nearest class mean); the trained model picks
+the class inside that task. How high is TAg then, compared with the run's own TAg and with SimpleCIL?
+
+```
+python src/analyze_task_picker.py --root data
+```
+
+1. The column "Check against the log" must say `ok` for the two pickers and for every run (the script recomputes the logged
+   TAw / TAg). On `MISMATCH` stop and report it; do not use the numbers.
+2. A run without `task9.ckpt` is printed as `MISSING, skipped`: list these in the report, do not retrain them.
+3. Output: `results/analysis/task_picker/task_picker.md`. Copy its tables "Pickers" and "Runs" to
+   `results/analysis/cil_multidomain10/REPORT.md`, new section "Frozen task picker", then
+   `git add -f results/analysis/task_picker/`, commit and push both.
